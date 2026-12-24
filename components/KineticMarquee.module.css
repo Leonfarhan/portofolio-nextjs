@@ -1,0 +1,146 @@
+.band {
+  position: relative;
+  display: flex;
+  align-items: center;
+  inline-size: 100%;
+  overflow: hidden;
+  padding-block: 1.4rem;
+  z-index: 3;
+}
+
+.dualBand {
+  padding-block: 1.2rem;
+}
+
+.vermilion {
+  background: var(--a);
+  color: var(--b);
+  border-block: 1px solid rgba(8, 8, 10, 0.25);
+}
+
+.obsidian {
+  background: var(--b);
+  color: var(--w);
+  border-block-start: 1px solid var(--line-dark);
+}
+
+.rows {
+  flex: 1;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.viewport {
+  inline-size: 100%;
+  overflow: hidden;
+}
+
+.track {
+  display: flex;
+  align-items: center;
+  inline-size: max-content;
+  will-change: transform;
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.2rem;
+  padding-inline-end: 2.2rem;
+  font-size: clamp(2rem, 3.6rem, 4.4rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+
+.itemOutlined {
+  font-size: clamp(1.5rem, 2.55rem, 3.2rem);
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--b);
+  letter-spacing: 0.01em;
+}
+
+.sepVermilion {
+  display: inline-block;
+  color: var(--b);
+  opacity: 0.55;
+  font-size: 0.72em;
+  transform-origin: center center;
+}
+
+.sepObsidian {
+  display: inline-block;
+  color: var(--a);
+  font-size: 0.8em;
+  transform-origin: center center;
+}
+
+.toggleWrap {
+  flex-shrink: 0;
+  padding-inline: 1.2rem var(--g);
+  position: relative;
+  z-index: 2;
+}
+
+.toggle {
+  padding: 0.45rem 0.75rem;
+  font-size: max(9px, 0.88rem);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  border: 1px solid currentColor;
+  transition: background-color 0.2s var(--o3), color 0.2s var(--o3);
+}
+
+.vermilion .toggle {
+  color: var(--b);
+  background: var(--a);
+}
+
+@media (hover: hover) {
+  .vermilion .toggle:hover {
+    background: var(--b);
+    color: var(--a);
+  }
+}
+
+.obsidian .toggle {
+  color: var(--w);
+  background: var(--b);
+  border-color: var(--line-dark);
+}
+
+@media (hover: hover) {
+  .obsidian .toggle:hover {
+    background: var(--a);
+    color: var(--b);
+    border-color: var(--a);
+  }
+}
+
+:global(html[data-motion='reduced']) .toggleWrap {
+  display: none;
+}
+
+:global(html[data-motion='reduced']) .track {
+  inline-size: 100%;
+  overflow: hidden;
+}
+
+:global(html[data-motion='reduced']) .groupClone {
+  display: none;
+}
+
+:global(html[data-motion='reduced']) .itemOutlined {
+  color: var(--b);
+  -webkit-text-stroke: 0;
+}

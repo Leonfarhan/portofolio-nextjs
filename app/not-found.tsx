@@ -1,20 +1,33 @@
-// The 404 page: "Media offline" (DESIGN.md). Rendered inside the root layout for every unmatched URL and for any
-// unknown clip slug. Copy comes from data/site.ts (notFound). It shares the site image (/og.png).
 import type { Metadata } from 'next';
-import { NotFound } from '@/components/notfound/NotFound';
-import { notFound, site } from '@/data/site';
+import { Magnetic } from '@/components/Magnetic';
+import { RollText } from '@/components/RollText';
+import { TransitionLink } from '@/components/TransitionLink';
+import { site } from '@/data/site';
+import styles from './not-found.module.css';
 
 export const metadata: Metadata = {
-  title: notFound.title,
+  title: '404',
   openGraph: {
     type: 'website',
-    siteName: site.name,
-    title: notFound.title,
+    siteName: site.displayName,
+    title: '404',
     images: [{ url: '/og.png', width: 1200, height: 630 }],
   },
-  twitter: { card: 'summary_large_image', title: notFound.title, images: ['/og.png'] },
 };
 
 export default function NotFoundPage() {
-  return <NotFound />;
+  return (
+    <section id="nf-content" className={styles.screen} aria-label="Page not found">
+      <h1 id="nf-title" className={styles.code}>
+        404
+      </h1>
+      <p className={`${styles.caption} mono`}>ROUTE NOT FOUND — PORTFOLIO INDEX INTACT</p>
+      <Magnetic strength={0.28}>
+        <TransitionLink href="/" transitionLabel="INDEX" className={styles.cta}>
+          <RollText hoverColor="#08080A">RETURN TO INDEX</RollText>
+          <span aria-hidden="true">→</span>
+        </TransitionLink>
+      </Magnetic>
+    </section>
+  );
 }

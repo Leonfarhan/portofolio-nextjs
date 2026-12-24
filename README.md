@@ -1,10 +1,13 @@
-# Farhan Alwahid, portfolio
+# Farhan Alwahid — Portfolio
 
-The portfolio is footage being clipped. Scroll is the playhead, and the screen-based projects are reframed from a landscape frame into a 9:16 clip with burned-in captions (the code listings stay full-frame: a crop through monospace reads as a bug). The design system, concept and decisions are in [`DESIGN.md`](DESIGN.md).
+Swiss/Modernist brutalist Software Engineer portfolio built in an **Obsidian Ink (`#08080A`) / Editorial Chalk (`#F3F1EC`) / Signal Vermilion (`#FF5500`)** palette with self-hosted condensed display typography, a calm WebGL dark-silk background shader, an interactive faceless ASCII silhouette canvas, and smooth GSAP + Lenis motion. Design tokens and architecture notes live in [`DESIGN.md`](DESIGN.md).
 
 ## Stack
 
-Next.js 14 (App Router), TypeScript, plain CSS (tokens in `app/globals.css`, CSS Modules per component), GSAP with ScrollTrigger and SplitText, Lenis. Type is Bricolage Grotesque and TikTok Sans, self-hosted in `app/fonts/` through `next/font/local` (`app/fonts.ts`).
+- **Framework**: Next.js 14 (App Router, static export/prerender) & TypeScript
+- **Styling**: Plain CSS tokens (`app/globals.css`) + CSS Modules per component
+- **Fonts**: Self-hosted `Oswald` and `JetBrains Mono` via `next/font/local` (`app/fonts.ts`)
+- **Motion & Graphics**: GSAP 3.15 (`ScrollTrigger`, `SplitText`, `Flip`, `ScrambleTextPlugin`, `CustomEase`), Lenis smooth scroll, custom WebGL fragment shader (`SilkBackground`), and 2D Canvas particle silhouette (`AsciiSilhouette`)
 
 ## Run
 
@@ -12,22 +15,22 @@ Next.js 14 (App Router), TypeScript, plain CSS (tokens in `app/globals.css`, CSS
 npm install
 npm run dev                      # development
 npm run build && npm start       # production
+npm run lint                     # ESLint check
 ```
 
-## Where things live
+## Structure
 
 | What | Where |
 |---|---|
-| Every visible string, project, experience entry and the assumptions to confirm | `data/site.ts` |
-| Project screenshots | `public/work/<slug>/` |
-| Open Graph images (1200×630) | `public/og.png`, `public/og/<slug>.png` |
-| Motion engine (scroll, reveals, loader, page transitions) | `engine/` |
-| Site motion: playhead driver, hero playback, loader, transition | `motion/` |
-| Home sections | `components/home/` |
-| Case study pages | `app/work/[slug]/page.tsx`, `components/case/` |
-
-To regenerate the Open Graph images after a design change, run the production server and capture the hero of each page at 1200×630.
+| Verified site copy, experience, stack, and projects | `data/site.ts` |
+| Case study lookup helpers | `lib/case.ts` |
+| GSAP plugin registration & custom eases | `lib/gsap.ts` |
+| Shared UI, cursor, marquee, WebGL silk bg, ASCII silhouette, About `<dialog>` drawer | `components/` |
+| Home sections (`TopRail`, `HeroSection`, `WorkIndex`, `StackSection`, `FooterSection`) | `components/home/` |
+| Case study detail pages | `app/work/[slug]/page.tsx`, `components/work/ProjectDetail.tsx` |
+| Direct `/about` route opening the native `<dialog>` drawer | `app/about/page.tsx` |
+| Project screenshots & Open Graph images (1200×630) | `public/work/`, `public/og.png`, `public/og/` |
 
 ## Deploy
 
-The site is static (all pages prerender). `npx vercel --prod` deploys it. `site.url` in `data/site.ts` sets the canonical URLs, the sitemap and the Open Graph URLs.
+All routes are statically prerendered. Deploy with `npx vercel --prod`. `site.url` in `data/site.ts` drives canonical URLs, `app/sitemap.ts`, and Open Graph metadata.

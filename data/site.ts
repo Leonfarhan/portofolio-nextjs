@@ -1,683 +1,731 @@
-// Verified from Farhan Alwahid's CV (Farhan_Alwahid_CV_Full_Stack_Engineer.pdf):
-// - Location: Jakarta, Indonesia.
-// - Ternak Klip (PT Media Klip Nusantara): Software Engineer, Jul 2026 to Present.
-// - PT Optimal Untuk Negeri (cbtoptimal.com): Software Engineer, Aug 2025 to Jul 2026.
-//   Supported 8.4K+ users, 960K+ question interactions, 21.4K+ assessments, 3.5K+ paid enrollments.
-// - PT Formulatrix Indonesia: Software Engineer Intern, Jan 2025 to Mar 2025.
-// - PT Pupuk Indonesia (Persero): Full Stack Engineer Intern, Aug 2023 to Oct 2023.
-// - Computer Science Student Association (HMIK): Head of Project Management, Jan 2023 to Nov 2023.
-// - Thesis: Graduation prediction system, 2024 (Bachelor of Computer Science, Pertamina University, 2020 to 2024).
-// - Shopmate: Personal project, 2025. Storefront branded Shoppy on the live screen; case uses the repo name Shopmate.
-//
-// Conventions: every visible string lives in this file. Sentence case, real apostrophes, no em or en dashes.
-// `focus` (0 to 1) is the x position of the 9:16 crop centre on the cover. Timecodes are scroll pixels at 30 fps.
+// Verified from Farhan Alwahid's CV and existing portfolio records.
+// Every visible string lives here so copy stays consistent across pages.
 
-export type Layer = 'screen' | 'server' | 'data' | 'ship';
+export type ProjectCategory = 'products' | 'systems-ai' | 'web';
 
-export const layerOrder: Layer[] = ['screen', 'server', 'data', 'ship'];
+export const projectCategories: { id: 'all' | ProjectCategory; label: string }[] = [
+  { id: 'all', label: 'ALL' },
+  { id: 'products', label: 'PRODUCTS' },
+  { id: 'systems-ai', label: 'SYSTEMS & AI' },
+  { id: 'web', label: 'WEB' },
+];
 
-export const layerLabels: Record<Layer, string> = {
-  screen: 'Screen',
-  server: 'Server',
-  data: 'Data',
-  ship: 'Ship',
+export type GalleryItem =
+  | {
+      kind: 'image';
+      src: string;
+      width: number;
+      height: number;
+      alt: string;
+      caption?: string;
+    }
+  | {
+      kind: 'code';
+      title: string;
+      code: string;
+      alt: string;
+      caption?: string;
+    };
+
+export type GalleryRow =
+  | { layout: 'full'; item: GalleryItem }
+  | { layout: 'pair'; items: [GalleryItem, GalleryItem] };
+
+export type ProjectLink = {
+  label: string;
+  href: string;
 };
-
-// A track: the id sits in a chip (V1, A1), the name beside it.
-export type Track = { id: string; name: string };
-
-export type ImageMedia = {
-  kind: 'image';
-  src: string;
-  width: number;
-  height: number;
-  alt: string;
-  caption?: string;
-};
-
-// Typographic frame built from real source text (README tree, handlers, config).
-export type CodeMedia = {
-  kind: 'code';
-  title: string;
-  code: string;
-  caption?: string;
-  alt: string;
-};
-
-export type Media = ImageMedia | CodeMedia;
 
 export type Project = {
+  number: string; // '01' .. '07'
+  code: string; // 2-letter code
   slug: string;
-  number: string; // '01' to '05'
   title: string;
-  line: string; // one line for the index row
-  summary: string; // case page lede and meta description
+  tagline: string;
+  category: ProjectCategory;
+  withCredit: string;
   year: string;
-  role: string;
-  layers: Layer[];
-  tracks: Partial<Record<Layer, string>>; // label for each used lane (keys match layers)
-  stack: string[];
-  links: { label: string; href: string }[];
-  cover: Media; // hero media and the work clip
-  focus: number; // 0 to 1: x of the 9:16 crop centre on the cover
+  summary: string;
   context: string;
-  idea: string;
-  craft: { text: string }[]; // checks, one line each
-  frames: Media[]; // 1 to 3 craft frames
   outcome: string;
-  placeholderNotes?: string[]; // fields the owner should verify
+  highlights: string[];
+  stack: string[];
+  liveLink?: ProjectLink;
+  links: ProjectLink[];
+  preview: GalleryItem;
+  gallery: GalleryRow[];
+  ogImage: string;
 };
 
-export type Experience = {
+export type ExperienceItem = {
+  number: string;
   company: string;
+  shortName: string;
   title: string;
+  period: string;
   current?: boolean;
   description: string;
   tech: string[];
-  period?: string; // add when known
 };
 
-export type StackBlock = { layer: Layer; items: string[] };
-
-// Agile is cut into sprints, Waterfall into long phases: the same track length, two edits.
-export type MethodCut =
-  | { kind: 'sprints'; count: 8; label: 'Sprint' }
-  | { kind: 'phases'; phases: ['Requirements', 'Design', 'Build', 'Test'] };
-
-export type Method = {
-  name: 'Agile' | 'Waterfall';
-  title: string;
-  body: string;
-  image: ImageMedia;
-  cut: MethodCut;
+export type StackGroup = {
+  number: string;
+  label: string;
+  summary: string;
+  items: string[];
 };
 
-export type Social = { label: string; href: string };
-
-export type Site = {
-  name: string;
-  role: string;
-  url: string;
-  description: string;
-  email: string;
-  location: string;
-  socials: Social[];
-};
-
-export const site: Site = {
-  name: 'Farhan Alwahid',
-  role: 'Software engineer',
+export const site = {
+  name: 'FARHAN ALWAHID',
+  firstName: 'FARHAN',
+  lastName: 'ALWAHID',
+  displayName: 'Farhan Alwahid',
+  monogram: 'FA',
+  role: 'Software Engineer',
   url: 'https://farhanalwahid-portofolio.vercel.app',
-  description:
-    'Farhan Alwahid, software engineer at Ternak Klip in Jakarta, Indonesia. He builds web products end to end with React, Next.js, Go and PostgreSQL.',
   email: 'farhanalwahid10@gmail.com',
+  emailDisplay: 'FARHANALWAHID10@GMAIL.COM',
   location: 'Jakarta, Indonesia',
+  timezone: 'UTC+7',
+  year: '2026',
+  description:
+    'Farhan Alwahid, software engineer at Ternak Klip in Jakarta, Indonesia. He builds web products end to end with React, Next.js, Go, and PostgreSQL.',
   socials: [
-    { label: 'GitHub', href: 'https://github.com/Leonfarhan' },
-    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/farhan-alwahid/' },
+    { label: 'GITHUB', href: 'https://github.com/Leonfarhan' },
+    { label: 'LINKEDIN', href: 'https://www.linkedin.com/in/farhan-alwahid/' },
   ],
-};
-
-export type NavItem = { label: string; href: string; id: string };
-
-export const nav: NavItem[] = [
-  { label: 'Work', href: '/#work', id: 'work' },
-  { label: 'Experience', href: '/#experience', id: 'experience' },
-  { label: 'Contact', href: '/#contact', id: 'contact' },
-];
-
-export const header: { timecodeLabel: string; skipLink: string } = {
-  timecodeLabel: 'Playhead',
-  skipLink: 'Skip to content',
-};
-
-export const loader: { label: string } = {
-  label: 'Importing',
-};
-
-export const hero: {
-  track: Track;
-  stack: string;
-  overlays: { topLeft: string; topRight: string; bottomRight: string };
-  name: string;
-  caption: string;
-  intro: string;
-  scrollCue: string;
-} = {
-  track: { id: 'V1', name: 'Source' },
-  stack: 'React, Next.js, TypeScript, Go',
-  overlays: {
-    topLeft: 'Software engineer, Ternak Klip',
-    topRight: 'Jakarta, Indonesia',
-    bottomRight: '9:16',
+  currentCompany: {
+    label: 'TERNAK KLIP',
+    href: 'https://ternakklip.com',
   },
-  name: 'Farhan Alwahid',
-  caption: 'I build web products end to end',
-  intro:
-    'The React screen, the Go server under it and the deploy. I’ve shipped all three for creator campaigns, exam prep and online stores.',
-  scrollCue: 'Scroll to play',
-};
+} as const;
 
-export const now: {
-  track: Track;
-  text: string;
-  link: { label: string; href: string };
-} = {
-  track: { id: 'REC', name: 'Now' },
-  text: 'Software engineer at Ternak Klip (PT Media Klip Nusantara), the creator-campaign platform paying clippers per view across TikTok, YouTube Shorts and Instagram Reels. I build transactional campaign and payout workflows with Next.js, Go and PostgreSQL, double-entry financial accounting with NestJS, and virtual account payouts through Xendit.',
-  link: { label: 'ternakklip.com', href: 'https://ternakklip.com' },
-};
+export const heroData = {
+  tagTitle: 'SOFTWARE ENGINEER',
+  tagStack: 'REACT · NEXT.JS · GO · POSTGRES',
+  manifesto:
+    'BUILDS WEB PRODUCTS END TO END — FROM REACT INTERFACES AND GO SERVERS TO CLOUD DEPLOYS.',
+  ledgerEyebrow: '[ 01 / PRODUCTION TRACK RECORD ]',
+  ledgerHeading:
+    'SHIPPING TRANSACTIONAL PLATFORMS & PRODUCTION SOFTWARE SYSTEMS.',
+  heroMetrics: [
+    { value: '8.4K+', label: 'ACTIVE USERS' },
+    { value: '960K+', label: 'EXAM INTERACTIONS' },
+    { value: '21.4K+', label: 'ASSESSMENTS RUN' },
+    { value: '3.5K+', label: 'PAID ENROLLMENTS' },
+  ],
+} as const;
 
-export const workSection: {
-  track: Track;
-  prompt: string;
-  clipLabel: string;
-  cta: string;
-} = {
-  track: { id: 'V1', name: 'Work' },
-  prompt: 'Five clips from the long take. The tracks under each one show what I built myself.',
-  clipLabel: 'Clip {n} of {total}',
-  cta: 'Open clip',
-};
+export const aboutData = {
+  title: 'PROFILE — FARHAN ALWAHID',
+  eyebrow: 'PROFILE / CURRICULUM VITAE',
+  headline: 'SOFTWARE ENGINEER BASED IN JAKARTA, BUILDING WEB PRODUCTS END TO END.',
+  aboutLabel: 'OVERVIEW',
+  experienceLabel: 'EXPERIENCE',
+  stackLabel: 'STACK',
+  contactLabel: 'CONTACT',
+  paragraphs: [
+    'HE ENGINEERS TRANSACTIONAL CREATOR-CAMPAIGN AND PAYOUT WORKFLOWS AT TERNAK KLIP (PT MEDIA KLIP NUSANTARA) USING NEXT.JS, GO, AND POSTGRESQL, ALONGSIDE DOUBLE-ENTRY FINANCIAL ACCOUNTING IN NESTJS AND XENDIT VIRTUAL ACCOUNT PAYOUTS.',
+    'PREVIOUSLY AT PT OPTIMAL UNTUK NEGERI, HE BUILT CBT OPTIMAL END TO END — A TIMED UKOM EXAM PLATFORM IN REACT, GO (FIBER), POSTGRESQL, MAYAR.ID, AND GROQ AI REPORTS SUPPORTING 8.4K+ USERS AND 960K+ QUESTION INTERACTIONS.',
+    'HE HOLDS A BACHELOR OF COMPUTER SCIENCE FROM PERTAMINA UNIVERSITY (2020–2024) AND PREVIOUSLY INTERNED AT PT FORMULATRIX INDONESIA AND PT PUPUK INDONESIA (PERSERO).',
+  ],
+  experience: [
+    {
+      number: '01',
+      company: 'TERNAK KLIP (PT MEDIA KLIP NUSANTARA)',
+      shortName: 'TERNAK KLIP',
+      title: 'SOFTWARE ENGINEER',
+      period: 'JUL 2026 – PRESENT',
+      current: true,
+      description:
+        'BUILDING CREATOR-CAMPAIGN WORKFLOWS, TRANSACTIONAL REWARD SETTLEMENTS, XENDIT VIRTUAL ACCOUNT PAYOUTS WITH IDEMPOTENCY GUARDS, AND DOUBLE-ENTRY ACCOUNTING.',
+      tech: ['NEXT.JS', 'GO (GIN)', 'NESTJS', 'POSTGRESQL', 'XENDIT', 'DRIZZLE ORM'],
+    },
+    {
+      number: '02',
+      company: 'PT OPTIMAL UNTUK NEGERI',
+      shortName: 'PT OPTIMAL UNTUK NEGERI',
+      title: 'SOFTWARE ENGINEER',
+      period: 'AUG 2025 – JUL 2026',
+      description:
+        'BUILT PRODUCTION FEATURES FOR CBTOPTIMAL.COM ACROSS 8.4K+ USERS: TIMED EXAMS IN REACT, GO (FIBER) APIS, MAYAR.ID PAYMENTS, GROQ ANALYTICS, AND DIGITALOCEAN INFRASTRUCTURE.',
+      tech: ['REACT', 'GO (FIBER)', 'POSTGRESQL', 'DIGITALOCEAN', 'NGINX', 'MAYAR.ID', 'GROQ'],
+    },
+    {
+      number: '03',
+      company: 'PT FORMULATRIX INDONESIA',
+      shortName: 'PT FORMULATRIX',
+      title: 'SOFTWARE ENGINEER INTERN',
+      period: 'JAN 2025 – MAR 2025',
+      description:
+        'RESOLVED REACT.JS BUGS AND REDUX STATE ISSUES, REFACTORED FRONTEND COMPONENTS TO TEAM STANDARDS, AND CONTRIBUTED TO CODE REVIEWS AND AGILE SESSIONS.',
+      tech: ['REACT', 'REDUX', 'SCSS', 'MUI'],
+    },
+    {
+      number: '04',
+      company: 'PT PUPUK INDONESIA (PERSERO)',
+      shortName: 'PT PUPUK INDONESIA',
+      title: 'SOFTWARE ENGINEER INTERN',
+      period: 'AUG 2023 – OCT 2023',
+      description:
+        'BUILT INTERNAL REST APIS WITH FASTAPI, PYTHON, AND MONGODB; CONFIGURED NGINX ON LINUX VPS AND DEVELOPED RESPONSIVE REACT AND TAILWIND CSS INTERFACES.',
+      tech: ['FASTAPI', 'PYTHON', 'MONGODB', 'NGINX', 'REACT', 'TAILWIND CSS'],
+    },
+    {
+      number: '05',
+      company: 'COMPUTER SCIENCE STUDENT ASSOCIATION (HMIK)',
+      shortName: 'HMIK PERTAMINA UNIV.',
+      title: 'HEAD OF PROJECT MANAGEMENT',
+      period: 'JAN 2023 – NOV 2023',
+      description:
+        'LED DELIVERY OF THE STUDENT ASSOCIATION WEBSITE IN NEXT.JS AND TAILWIND CSS WITH REAL-TIME API INTEGRATION AND STAKEHOLDER COORDINATION.',
+      tech: ['NEXT.JS', 'TAILWIND CSS'],
+    },
+  ] satisfies ExperienceItem[],
+  stack: [
+    {
+      number: '01',
+      label: 'SCREEN',
+      summary: 'INTERFACE ARCHITECTURE, STATE, & RESPONSIVE SYSTEMS.',
+      items: ['REACT', 'NEXT.JS', 'TYPESCRIPT', 'JAVASCRIPT', 'TAILWIND CSS', 'REDUX', 'SCSS', 'MUI'],
+    },
+    {
+      number: '02',
+      label: 'SERVER',
+      summary: 'HIGH-THROUGHPUT APIS, AUTH, & PAYMENT WORKFLOWS.',
+      items: ['GO (FIBER, CHI, GIN)', 'NESTJS', 'FASTAPI', 'TRPC'],
+    },
+    {
+      number: '03',
+      label: 'DATA',
+      summary: 'RELATIONAL LEDGERS, MIGRATIONS, & DOCUMENT STORES.',
+      items: ['POSTGRESQL', 'MYSQL', 'MONGODB', 'SUPABASE', 'PRISMA'],
+    },
+    {
+      number: '04',
+      label: 'SHIP',
+      summary: 'CONTAINERS, REVERSE PROXIES, & PRODUCTION DEPLOYS.',
+      items: ['DOCKER', 'NGINX', 'DIGITALOCEAN', 'AWS', 'VERCEL', 'GIT & GITHUB'],
+    },
+  ] satisfies StackGroup[],
+} as const;
 
 export const projects: Project[] = [
   {
-    slug: 'cbt-optimal',
     number: '01',
-    title: 'CBT Optimal',
-    line: 'Exam practice for nurses and midwives preparing for UKOM',
+    code: 'CO',
+    slug: 'cbt-optimal',
+    title: 'CBT OPTIMAL',
+    tagline: 'TIMED UKOM EXAM PLATFORM SERVING 8.4K+ NURSING & MIDWIFERY CANDIDATES.',
+    category: 'products',
+    withCredit: 'PT OPTIMAL UNTUK NEGERI',
+    year: '2026',
     summary:
-      'An exam practice platform for Indonesian nurses and midwives preparing for UKOM, the national competency exam. Supported 8.4K+ users and 960K+ question interactions.',
-    year: '2025 to 2026',
-    role: 'Software engineer at PT Optimal Untuk Negeri.',
-    layers: ['screen', 'server', 'data', 'ship'],
-    tracks: { screen: 'React', server: 'Go (Fiber), Mayar', data: 'PostgreSQL', ship: 'Docker, Nginx, DigitalOcean' },
-    stack: ['React', 'Go (Fiber)', 'PostgreSQL', 'Docker', 'Nginx', 'DigitalOcean', 'Mayar.id', 'Groq'],
-    links: [{ label: 'Visit site', href: 'https://cbtoptimal.com' }],
-    cover: {
+      'AN EXAM PRACTICE PLATFORM FOR INDONESIAN NURSES AND MIDWIVES PREPARING FOR UKOM, THE NATIONAL COMPETENCY EXAM.',
+    context:
+      'UKOM IS COMPUTER-BASED AND TIMED. BUILT END TO END TO MIRROR THE REAL TEST FLOW, AUTOMATE GRADING, AND TURN RESULTS INTO AI-ASSISTED STUDY REPORTS.',
+    outcome:
+      'SUPPORTED 8.4K+ USERS, 960K+ QUESTION INTERACTIONS, 21.4K+ ASSESSMENTS, AND 3.5K+ PAID ENROLLMENTS.',
+    highlights: [
+      'TIMED EXAM SCREEN IN REACT WITH COUNTDOWN AND SCORING',
+      'GO (FIBER) API FOR QUESTIONS, ATTEMPTS, AND GRADING',
+      'AI EVALUATION REPORTS POWERED BY GROQ ANALYTICS',
+      'PAYMENTS AND SUBSCRIPTIONS THROUGH MAYAR.ID',
+      'DOCKERIZED ON DIGITALOCEAN WITH MANAGED POSTGRESQL',
+    ],
+    stack: ['REACT', 'GO (FIBER)', 'POSTGRESQL', 'DOCKER', 'NGINX', 'DIGITALOCEAN', 'MAYAR.ID', 'GROQ'],
+    liveLink: { label: 'CBTOPTIMAL.COM', href: 'https://cbtoptimal.com' },
+    links: [{ label: 'VISIT SITE', href: 'https://cbtoptimal.com' }],
+    preview: {
       kind: 'image',
       src: '/work/cbt-optimal/cover.jpg',
       width: 1600,
       height: 1000,
-      alt: 'Hero of the CBT Optimal landing page, with the headline, three team portraits and a start button.',
-      caption: 'The live landing page: headline, team portraits and the start button.',
+      alt: 'CBT Optimal landing page hero with headline and team portraits',
     },
-    focus: 0.3,
-    context:
-      'UKOM decides whether a nursing or midwifery graduate can register to practise. The real exam is computer based and timed, so practising on paper or in a generic quiz app doesn’t feel like the day itself.',
-    idea:
-      'Make practice behave like the real test: the same timed flow and a score the moment time runs out. Then turn the result into structured study, with AI result reports powered by Groq and automated grading.',
-    craft: [
-      { text: 'Exam screen in React with a countdown timer and scoring' },
-      { text: 'Go (Fiber) API for questions, attempts and automated grading' },
-      { text: 'AI evaluation reports with Groq analytics' },
-      { text: 'Payments and subscriptions through Mayar.id' },
-      { text: 'Dockerized services on DigitalOcean with managed PostgreSQL and CI/CD' },
-    ],
-    frames: [
+    gallery: [
       {
-        kind: 'image',
-        src: '/work/cbt-optimal/frame-1.jpg',
-        width: 1600,
-        height: 1000,
-        alt: 'Features section of the CBT Optimal landing page: five cards on a pale background',
-        caption: 'The features section: five cards, including AI evaluation after a try out and the UKOM question bank.',
+        layout: 'full',
+        item: {
+          kind: 'image',
+          src: '/work/cbt-optimal/cover.jpg',
+          width: 1600,
+          height: 1000,
+          alt: 'CBT Optimal landing page hero with headline, team portraits, and start button',
+          caption: 'LIVE LANDING PAGE',
+        },
       },
       {
-        kind: 'image',
-        src: '/work/cbt-optimal/frame-2.jpg',
-        width: 1600,
-        height: 1000,
-        alt: 'Learning flow section of the CBT Optimal landing page: four numbered steps above a purple stats band',
-        caption: 'The four-step learning flow: create an account, start a try out, study the results, strengthen weak areas.',
+        layout: 'pair',
+        items: [
+          {
+            kind: 'image',
+            src: '/work/cbt-optimal/frame-1.jpg',
+            width: 1600,
+            height: 1000,
+            alt: 'CBT Optimal features section showing five cards including AI evaluation',
+            caption: 'FEATURES & AI REPORTS',
+          },
+          {
+            kind: 'image',
+            src: '/work/cbt-optimal/frame-2.jpg',
+            width: 1600,
+            height: 1000,
+            alt: 'CBT Optimal four-step learning flow and metrics band',
+            caption: 'LEARNING FLOW',
+          },
+        ],
       },
     ],
-    outcome:
-      'Live at cbtoptimal.com. Supported 8.4K+ users, 960K+ question interactions, 21.4K+ assessments, and 3.5K+ paid enrollments.',
+    ogImage: '/og/cbt-optimal.png',
   },
   {
-    slug: 'shopmate',
     number: '02',
-    title: 'Shopmate',
-    line: 'Online store with Stripe checkout, front to back',
-    summary:
-      'A full e-commerce build: a Next.js storefront, a NestJS API, PostgreSQL on AWS and Stripe for payment.',
+    code: 'SM',
+    slug: 'shopmate',
+    title: 'SHOPMATE',
+    tagline: 'DECOUPLED E-COMMERCE PLATFORM ON NEXT.JS, NESTJS, AWS AURORA, & STRIPE.',
+    category: 'products',
+    withCredit: 'PERSONAL PROJECT',
     year: '2025',
-    role: 'Personal project. Design, front end, back end and deploy.',
-    layers: ['screen', 'server', 'data', 'ship'],
-    tracks: { screen: 'Next.js, Tailwind CSS', server: 'NestJS, Stripe', data: 'PostgreSQL on AWS Aurora', ship: 'Docker, Elastic Beanstalk, Vercel' },
-    stack: [
-      'Next.js',
-      'TypeScript',
-      'Tailwind CSS',
-      'NestJS',
-      'PostgreSQL (AWS Aurora)',
-      'Stripe',
-      'Docker',
-      'AWS Elastic Beanstalk',
-    ],
-    links: [
-      { label: 'Visit site', href: 'https://shopmate-ui.vercel.app' },
-      { label: 'Front end source', href: 'https://github.com/Leonfarhan/shopmate-ui' },
-      { label: 'API source', href: 'https://github.com/Leonfarhan/shopmate-server' },
-    ],
-    cover: {
-      kind: 'code',
-      title: 'Two repositories',
-      code: [
-        'shopmate-ui',
-        '  Next.js, TypeScript, Tailwind CSS',
-        '  storefront, cart, Stripe checkout',
-        '  deployed on Vercel',
-        'shopmate-server',
-        '  NestJS, TypeScript',
-        '  PostgreSQL on AWS Aurora',
-        '  Docker on AWS Elastic Beanstalk',
-      ].join('\n'),
-      alt: 'The two Shopmate repositories and what each one runs',
-    },
-    focus: 0.22,
+    summary:
+      'A FULL E-COMMERCE BUILD: NEXT.JS STOREFRONT, NESTJS API, POSTGRESQL ON AWS AURORA, AND STRIPE CHECKOUT.',
     context:
-      'A store looks simple until it has to take money. Accounts, a cart that survives a refresh, payment confirmation and a server that runs somewhere other than a laptop are where the work is.',
-    idea:
-      'Split the store in two: a storefront and an API in separate repositories, so each side can be built, deployed and scaled on its own. Stripe handles the card; the API only records what Stripe confirms.',
-    craft: [
-      { text: 'Next.js and Tailwind CSS storefront' },
-      { text: 'NestJS API in TypeScript' },
-      { text: 'PostgreSQL on AWS Aurora' },
-      { text: 'Stripe payments' },
-      { text: 'Docker images on AWS Elastic Beanstalk' },
+      'SPLIT INTO TWO SEPARATE REPOSITORIES SO THE STOREFRONT AND API DEPLOY, SCALE, AND CONFIRM PAYMENTS INDEPENDENTLY.',
+    outcome:
+      'LIVE STOREFRONT DEPLOYED ON VERCEL WITH DOCKERIZED API ON AWS ELASTIC BEANSTALK.',
+    highlights: [
+      'NEXT.JS AND TAILWIND CSS STOREFRONT',
+      'NESTJS API IN TYPESCRIPT',
+      'POSTGRESQL ON AWS AURORA',
+      'STRIPE PAYMENT CONFIRMATION FLOW',
+      'DOCKER IMAGES ON AWS ELASTIC BEANSTALK',
     ],
-    frames: [
+    stack: [
+      'NEXT.JS',
+      'TYPESCRIPT',
+      'TAILWIND CSS',
+      'NESTJS',
+      'POSTGRESQL (AWS AURORA)',
+      'STRIPE',
+      'DOCKER',
+      'AWS ELASTIC BEANSTALK',
+    ],
+    liveLink: { label: 'SHOPMATE-UI.VERCEL.APP', href: 'https://shopmate-ui.vercel.app' },
+    links: [
+      { label: 'VISIT SITE', href: 'https://shopmate-ui.vercel.app' },
+      { label: 'FRONT END SOURCE', href: 'https://github.com/Leonfarhan/shopmate-ui' },
+      { label: 'API SOURCE', href: 'https://github.com/Leonfarhan/shopmate-server' },
+    ],
+    preview: {
+      kind: 'image',
+      src: '/work/shopmate/cover.jpg',
+      width: 1600,
+      height: 1000,
+      alt: 'Dark login screen of the Shopmate storefront branded Shoppy',
+    },
+    gallery: [
       {
-        kind: 'image',
-        src: '/work/shopmate/cover.jpg',
-        width: 1600,
-        height: 1000,
-        alt: 'Dark login screen of the Shoppy storefront, with email and password fields and a Login button',
-        caption: 'The live storefront’s sign-in screen, branded Shoppy.',
+        layout: 'full',
+        item: {
+          kind: 'image',
+          src: '/work/shopmate/cover.jpg',
+          width: 1600,
+          height: 1000,
+          alt: 'Dark login screen of the Shoppy storefront with email and password fields',
+          caption: 'LIVE STOREFRONT SIGN-IN',
+        },
+      },
+      {
+        layout: 'full',
+        item: {
+          kind: 'code',
+          title: 'TWO REPOSITORIES',
+          code: [
+            'shopmate-ui',
+            '  Next.js, TypeScript, Tailwind CSS',
+            '  storefront, cart, Stripe checkout',
+            '  deployed on Vercel',
+            '',
+            'shopmate-server',
+            '  NestJS, TypeScript',
+            '  PostgreSQL on AWS Aurora',
+            '  Docker on AWS Elastic Beanstalk',
+          ].join('\n'),
+          alt: 'Architecture overview of the two Shopmate repositories',
+          caption: 'REPOSITORY SPLIT',
+        },
       },
     ],
-    outcome:
-      'The storefront is live at shopmate-ui.vercel.app. Both repositories are public on GitHub.',
+    ogImage: '/og/shopmate.png',
   },
   {
-    slug: 'go-clean-architecture',
     number: '03',
-    title: 'Go Clean Architecture',
-    line: 'Auth API in Go where the core imports nothing',
-    summary:
-      'An authentication API in Go, built to the clean architecture rule: the domain at the center depends on nothing outside it.',
+    code: 'GC',
+    slug: 'go-clean-architecture',
+    title: 'GO CLEAN ARCHITECTURE',
+    tagline: 'FOUR-LAYER GO AUTH SERVICE WITH RATE LIMITING, JWT, & DB READINESS.',
+    category: 'systems-ai',
+    withCredit: 'PERSONAL PROJECT',
     year: '2026',
-    role: 'Personal project.',
-    layers: ['server', 'data'],
-    tracks: { server: 'Go, Gin, JWT', data: 'PostgreSQL, sqlx' },
-    stack: ['Go', 'Gin', 'PostgreSQL', 'sqlx', 'JWT', 'bcrypt'],
-    links: [{ label: 'Source', href: 'https://github.com/Leonfarhan/golang-clean-architecture' }],
-    cover: {
+    summary:
+      'AN AUTHENTICATION API IN GO BUILT TO CLEAN ARCHITECTURE: THE CORE DOMAIN DEPENDS ON NOTHING OUTSIDE IT.',
+    context:
+      'FOUR LAYERS, ONE DIRECTION OF DEPENDENCY. SWAPPING GIN OR POSTGRESQL ONLY TOUCHES A SINGLE ADAPTER FOLDER.',
+    outcome:
+      'PUBLIC ON GITHUB WITH SQL MIGRATIONS, MAKEFILE WORKFLOWS, TESTS, AND DOCUMENTED ENDPOINTS.',
+    highlights: [
+      'RATE LIMITING AT 10 REQ/S WITH BURSTS OF 20',
+      '/HEALTH AND /READY CHECKING DATABASE STATUS',
+      'TRANSACTION HELPER IN POSTGRES ADAPTER',
+      'GRACEFUL SERVER AND DATABASE SHUTDOWN',
+      'UNIT AND HANDLER TESTS INCLUDED',
+    ],
+    stack: ['GO', 'GIN', 'POSTGRESQL', 'SQLX', 'JWT', 'BCRYPT'],
+    liveLink: {
+      label: 'GITHUB.COM',
+      href: 'https://github.com/Leonfarhan/golang-clean-architecture',
+    },
+    links: [
+      { label: 'SOURCE CODE', href: 'https://github.com/Leonfarhan/golang-clean-architecture' },
+    ],
+    preview: {
       kind: 'code',
-      title: 'Project structure',
+      title: 'PROJECT STRUCTURE',
       code: [
         'cmd/api/main.go',
         'internal/',
-        '  domain/      user.go  errors.go',
-        '  usecase/     auth.go  user.go',
-        '               auth_test.go',
+        '  domain/        user.go  errors.go',
+        '  usecase/       auth.go  user.go',
         '  adapter/',
-        '    handler/   auth.go  user.go',
-        '               health.go',
-        '               middleware.go',
-        '               ratelimit.go',
-        '    postgres/  connection.go',
-        '               user_repository.go',
-        '               transaction.go',
-        '    security/  password.go  token.go',
+        '    handler/     auth.go  ratelimit.go',
+        '    postgres/    user_repository.go',
+        '    security/    password.go  token.go',
         '  infrastructure/',
-        '    config/    config.go',
-        '    logger/    logger.go',
-        'migrations/',
-        '  000001_create_users_table.up.sql',
-        'Makefile  go.mod',
+        '    config/      config.go',
+        'migrations/      000001_users.up.sql',
       ].join('\n'),
-      alt: 'Folder tree of the Go service: cmd, the internal layers, migrations and the Makefile.',
-      caption: 'Four layers inside internal/, with migrations and the Makefile beside them.',
+      alt: 'Go Clean Architecture folder tree showing domain, usecase, adapter, and infrastructure layers',
     },
-    focus: 0.25,
-    context:
-      'An auth service is small, but it touches every layer: HTTP, passwords, tokens and the database. That makes it a good place to prove an architecture.',
-    idea:
-      'Four layers, one direction of dependency. Domain holds the user and its errors. Use cases hold sign up, log in and profile. Adapters translate HTTP, PostgreSQL, bcrypt and JWT. Infrastructure carries config and logging. Swapping Gin or Postgres touches one folder.',
-    craft: [
-      { text: 'Rate limiting at 10 requests per second, bursts of 20' },
-      { text: '/health and /ready endpoints; /ready checks the database' },
-      { text: 'Transactions through a helper in the Postgres adapter' },
-      { text: 'Graceful shutdown of the server and the database' },
-      { text: 'Tests for use cases and handlers' },
-    ],
-    frames: [
+    gallery: [
       {
-        kind: 'code',
-        title: 'Endpoints',
-        code: [
-          'GET   /health     basic health check',
-          'GET   /ready      readiness, includes the database',
-          'POST  /register   create a user',
-          'POST  /login      returns a JWT',
-          'GET   /profile    current user, Bearer token',
-        ].join('\n'),
-        alt: 'List of the five API endpoints with their HTTP method, path and purpose.',
-        caption: 'Five routes: two health checks, register and login, and a profile route that takes a Bearer token.',
+        layout: 'full',
+        item: {
+          kind: 'code',
+          title: 'PROJECT STRUCTURE',
+          code: [
+            'cmd/api/main.go',
+            'internal/',
+            '  domain/      user.go  errors.go',
+            '  usecase/     auth.go  user.go',
+            '               auth_test.go',
+            '  adapter/',
+            '    handler/   auth.go  user.go',
+            '               health.go',
+            '               middleware.go',
+            '               ratelimit.go',
+            '    postgres/  connection.go',
+            '               user_repository.go',
+            '               transaction.go',
+            '    security/  password.go  token.go',
+            '  infrastructure/',
+            '    config/    config.go',
+            '    logger/    logger.go',
+            'migrations/',
+            '  000001_create_users_table.up.sql',
+            'Makefile  go.mod',
+          ].join('\n'),
+          alt: 'Full directory tree of the Go Clean Architecture service',
+          caption: 'FOUR LAYERS INSIDE INTERNAL/',
+        },
       },
       {
-        kind: 'code',
-        title: 'Readiness response',
-        code: [
-          '{',
-          '  "status": "healthy",',
-          '  "service": "golang-clean-architecture",',
-          '  "database": { "status": "healthy" }',
-          '}',
-        ].join('\n'),
-        alt: 'JSON body of the readiness endpoint, with the service name and a healthy database status.',
-        caption: 'The /ready response: the service name, and the database reported as healthy.',
+        layout: 'pair',
+        items: [
+          {
+            kind: 'code',
+            title: 'ENDPOINTS',
+            code: [
+              'GET   /health    basic health',
+              'GET   /ready     db readiness',
+              'POST  /register  create user',
+              'POST  /login     issue JWT',
+              'GET   /profile   bearer auth',
+            ].join('\n'),
+            alt: 'Five HTTP API endpoints of the Go service',
+            caption: 'HTTP ROUTES',
+          },
+          {
+            kind: 'code',
+            title: 'READINESS RESPONSE',
+            code: [
+              '{',
+              '  "status": "healthy",',
+              '  "service": "golang-clean-arch",',
+              '  "database": {',
+              '    "status": "healthy"',
+              '  }',
+              '}',
+            ].join('\n'),
+            alt: 'Sample JSON response from the /ready endpoint',
+            caption: '/READY PAYLOAD',
+          },
+        ],
       },
     ],
-    outcome:
-      'Public on GitHub with migrations, a Makefile for run, test, lint and build, and a documented API.',
+    ogImage: '/og/go-clean-architecture.png',
   },
   {
-    slug: 'ai-website-builder',
     number: '04',
-    title: 'AI Website Builder',
-    line: 'Describe a snippet, an agent writes it, a sandbox serves it',
-    summary:
-      'A prototype of a prompt-to-code builder: describe a snippet, an AI agent writes it, and a sandboxed Next.js app serves the result.',
+    code: 'AB',
+    slug: 'ai-website-builder',
+    title: 'AI WEBSITE BUILDER',
+    tagline: 'PROMPT-TO-PREVIEW AGENT PIPELINE POWERED BY INNGEST, E2B, & GEMINI.',
+    category: 'systems-ai',
+    withCredit: 'PERSONAL PROJECT',
     year: '2025',
-    role: 'Personal project. Prototype.',
-    layers: ['screen', 'server', 'ship'],
-    tracks: { screen: 'Next.js, tRPC', server: 'Inngest, Gemini 2.5 Flash', ship: 'E2B sandboxes' },
-    stack: ['Next.js', 'TypeScript', 'tRPC', 'Inngest', 'Gemini 2.5 Flash', 'E2B sandboxes', 'Prisma'],
-    links: [{ label: 'Source', href: 'https://github.com/Leonfarhan/ai-website-builder' }],
-    cover: {
-      kind: 'code',
-      title: 'The pipeline',
-      code: [
-        'prompt     "Write a snippet"',
-        'inngest    step.run("get-sandbox-id")',
-        'e2b        Sandbox.create("ai-builder")',
-        'agent      gemini-2.5-flash',
-        'preview    https://<sandbox-host>:3000',
-      ].join('\n'),
-      alt: 'Five-step pipeline: prompt, Inngest step, E2B sandbox, Gemini agent and preview URL.',
-      caption: 'The request path from prompt to preview, one tool per step.',
-    },
-    focus: 0.3,
+    summary:
+      'A PROMPT-TO-CODE PROTOTYPE: DESCRIBE A SNIPPET, AN AI AGENT WRITES IT, AND A SANDBOXED NEXT.JS APP SERVES IT.',
     context:
-      'Generating code is the easy half. The hard half is running fresh, untrusted code somewhere safe and showing it to the person who asked for it.',
-    idea:
-      'Every request becomes a background job. The job starts an E2B sandbox from a custom Next.js template, a Gemini 2.5 Flash agent writes the snippet, and the job returns the sandbox URL as the live preview.',
-    craft: [
-      { text: 'Background jobs through Inngest, so the request returns at once' },
-      { text: 'A custom E2B sandbox image with its own Dockerfile and compile script' },
-      { text: 'tRPC between the Next.js client and server' },
-      { text: 'Prisma prepared for PostgreSQL' },
-    ],
-    frames: [
-      {
-        kind: 'code',
-        title: 'Agent',
-        code: [
-          'const codeAgent = createAgent({',
-          '  name: "code-agent",',
-          '  system: "You are an expert next.js developer. You write readable, maintainable code.",',
-          '  model: gemini({ model: "gemini-2.5-flash" }),',
-          '});',
-        ].join('\n'),
-        alt: 'Definition of the code agent: its name, system prompt and Gemini 2.5 Flash model.',
-        caption: 'The code agent: a Gemini 2.5 Flash model with a Next.js developer system prompt.',
-      },
-      {
-        kind: 'code',
-        title: 'Sandbox template',
-        code: 'sandbox-templates/nextjs/  e2b.Dockerfile  e2b.toml  compile_page.sh',
-        alt: 'File list of the sandbox template: the Next.js folder, e2b.Dockerfile, e2b.toml and compile_page.sh.',
-        caption: 'The sandbox template folder: the Next.js template with its Dockerfile, E2B config and compile script.',
-      },
-    ],
+      'EVERY REQUEST DISPATCHES A BACKGROUND JOB THAT BOOTS AN E2B SANDBOX FROM A CUSTOM NEXT.JS TEMPLATE, RUNS GEMINI 2.5 FLASH, AND RETURNS A LIVE PREVIEW URL.',
     outcome:
-      'A working prototype, public on GitHub. The agent loop and the sandbox run; the product around them is the next step.',
+      'WORKING AGENT LOOP AND SANDBOX EXECUTION PIPELINE, PUBLIC ON GITHUB.',
+    highlights: [
+      'BACKGROUND JOBS ORCHESTRATED WITH INNGEST',
+      'CUSTOM E2B SANDBOX DOCKERFILE AND COMPILE SCRIPT',
+      'TYPE-SAFE TRPC BETWEEN CLIENT AND SERVER',
+      'PRISMA SCHEMA PREPARED FOR POSTGRESQL',
+    ],
+    stack: ['NEXT.JS', 'TYPESCRIPT', 'TRPC', 'INNGEST', 'GEMINI 2.5 FLASH', 'E2B SANDBOXES', 'PRISMA'],
+    liveLink: {
+      label: 'GITHUB.COM',
+      href: 'https://github.com/Leonfarhan/ai-website-builder',
+    },
+    links: [{ label: 'SOURCE CODE', href: 'https://github.com/Leonfarhan/ai-website-builder' }],
+    preview: {
+      kind: 'code',
+      title: 'THE PIPELINE',
+      code: [
+        'prompt   "Write a snippet"',
+        'inngest  step.run("get-sandbox-id")',
+        'e2b      Sandbox.create("ai-builder")',
+        'agent    gemini-2.5-flash',
+        'preview  https://<sandbox-host>:3000',
+      ].join('\n'),
+      alt: 'Five-step prompt-to-preview pipeline using Inngest, E2B, and Gemini 2.5 Flash',
+    },
+    gallery: [
+      {
+        layout: 'full',
+        item: {
+          kind: 'code',
+          title: 'THE PIPELINE',
+          code: [
+            'prompt     "Write a snippet"',
+            'inngest    step.run("get-sandbox-id")',
+            'e2b        Sandbox.create("ai-builder")',
+            'agent      gemini-2.5-flash',
+            'preview    https://<sandbox-host>:3000',
+          ].join('\n'),
+          alt: 'Five-step pipeline from prompt to live sandbox preview',
+          caption: 'PROMPT TO SANDBOX',
+        },
+      },
+      {
+        layout: 'pair',
+        items: [
+          {
+            kind: 'code',
+            title: 'AGENT',
+            code: [
+              'const codeAgent = createAgent({',
+              '  name: "code-agent",',
+              '  system: "Expert Next.js dev",',
+              '  model: gemini({',
+              '    model: "gemini-2.5-flash"',
+              '  }),',
+              '});',
+            ].join('\n'),
+            alt: 'Gemini 2.5 Flash code agent definition',
+            caption: 'GEMINI AGENT',
+          },
+          {
+            kind: 'code',
+            title: 'SANDBOX TEMPLATE',
+            code: [
+              'sandbox-templates/nextjs/',
+              '  e2b.Dockerfile',
+              '  e2b.toml',
+              '  compile_page.sh',
+            ].join('\n'),
+            alt: 'Files inside the custom E2B Next.js sandbox template',
+            caption: 'E2B IMAGE',
+          },
+        ],
+      },
+    ],
+    ogImage: '/og/ai-website-builder.png',
   },
   {
-    slug: 'opencv-image-editor',
     number: '05',
-    title: 'OpenCV Image Editor',
-    line: 'Grayscale and crop, processed in your browser',
-    summary:
-      'An image editor that runs entirely in the browser: upload, grayscale, crop and download, processed with OpenCV.js.',
+    code: 'CV',
+    slug: 'opencv-image-editor',
+    title: 'OPENCV IMAGE EDITOR',
+    tagline: 'CLIENT-SIDE WASM IMAGE EDITING WITH ZERO SERVER UPLOADS.',
+    category: 'web',
+    withCredit: 'PERSONAL PROJECT',
     year: '2024',
-    role: 'Personal project.',
-    layers: ['screen'],
-    tracks: { screen: 'Next.js, OpenCV.js' },
-    stack: ['Next.js', 'TypeScript', 'Tailwind CSS', 'OpenCV.js'],
-    links: [
-      { label: 'Visit site', href: 'https://nextjs-opencv-image-editor.vercel.app' },
-      { label: 'Source', href: 'https://github.com/Leonfarhan/nextjs-opencv-image-editor' },
+    summary:
+      'A BROWSER-ONLY IMAGE EDITOR: UPLOAD, GRAYSCALE, CROP, AND DOWNLOAD PROCESSED LOCALLY WITH OPENCV.JS.',
+    context:
+      'FOR QUICK IMAGE EDITS THERE IS NO NEED TO UPLOAD TO A SERVER. OPENCV.JS RUNS DIRECTLY ON THE VISITOR’S MACHINE.',
+    outcome:
+      'LIVE AT NEXTJS-OPENCV-IMAGE-EDITOR.VERCEL.APP WITH SOURCE ON GITHUB.',
+    highlights: [
+      'CLIENT-SIDE GRAYSCALE VIA OPENCV.JS',
+      'LOCAL IMAGE CROP WORKFLOW',
+      'LOADING FEEDBACK DURING WASM PROCESSING',
+      'DIRECT DOWNLOAD OF EDITED OUTPUT',
+      'RESPONSIVE TAILWIND CSS LAYOUT',
     ],
-    cover: {
+    stack: ['NEXT.JS', 'TYPESCRIPT', 'TAILWIND CSS', 'OPENCV.JS'],
+    liveLink: {
+      label: 'OPENCV-EDITOR.VERCEL.APP',
+      href: 'https://nextjs-opencv-image-editor.vercel.app',
+    },
+    links: [
+      { label: 'VISIT SITE', href: 'https://nextjs-opencv-image-editor.vercel.app' },
+      { label: 'SOURCE CODE', href: 'https://github.com/Leonfarhan/nextjs-opencv-image-editor' },
+    ],
+    preview: {
       kind: 'image',
       src: '/work/opencv-image-editor/cover.jpg',
       width: 1600,
       height: 1000,
-      alt: 'OpenCV Image Editor after Apply Grayscale: the uploaded thesis welcome screen in grayscale',
-      caption: 'After Apply Grayscale: the uploaded image shows in grayscale, with the Download Image button below.',
+      alt: 'OpenCV Image Editor showing a grayscale preview and download button',
     },
-    focus: 0.5,
+    gallery: [
+      {
+        layout: 'full',
+        item: {
+          kind: 'image',
+          src: '/work/opencv-image-editor/cover.jpg',
+          width: 1600,
+          height: 1000,
+          alt: 'OpenCV Image Editor after applying grayscale',
+          caption: 'GRAYSCALE RESULT',
+        },
+      },
+      {
+        layout: 'pair',
+        items: [
+          {
+            kind: 'image',
+            src: '/work/opencv-image-editor/frame-1.jpg',
+            width: 1600,
+            height: 1000,
+            alt: 'OpenCV Image Editor initial empty upload state',
+            caption: 'UPLOAD STATE',
+          },
+          {
+            kind: 'image',
+            src: '/work/opencv-image-editor/frame-2.jpg',
+            width: 780,
+            height: 1688,
+            alt: 'OpenCV Image Editor mobile layout after grayscale',
+            caption: 'MOBILE VIEW',
+          },
+        ],
+      },
+    ],
+    ogImage: '/og/opencv-image-editor.png',
+  },
+  {
+    number: '06',
+    code: 'LS',
+    slug: 'learning-skill',
+    title: 'LEARNING SKILL',
+    tagline: 'COMMUNITY SKILL-EXCHANGE WEB APP SHIPPED ACROSS 8 AGILE SPRINTS.',
+    category: 'products',
+    withCredit: 'AGILE TEAM PROJECT',
+    year: '2024',
+    summary:
+      'A COMMUNITY PLATFORM FOR TRADING SKILLS AND KNOWLEDGE FOR FREE, DELIVERED IN SHORT AGILE SPRINTS.',
     context:
-      'Most image tools send your photo to a server. For simple edits there’s no reason to: the browser can do the work.',
-    idea:
-      'Load OpenCV.js on the client and process on the visitor’s own machine. No upload, no storage, no round trip.',
-    craft: [
-      { text: 'Grayscale through OpenCV.js' },
-      { text: 'Crop' },
-      { text: 'A loading state while OpenCV works' },
-      { text: 'Download of the edited file' },
-      { text: 'Responsive layout in Tailwind CSS' },
+      'LED THE TEAM ACROSS 8 SHORT SPRINTS WITH DAILY STAND-UPS AND CONTINUOUS TESTING SO PRIORITIES ADAPTED TO USER FEEDBACK.',
+    outcome:
+      'DELIVERED WORKING COMMUNITY SIGN-IN AND SKILL-EXCHANGE FLOWS THROUGH ITERATIVE SPRINTS.',
+    highlights: [
+      'TEAM LEADERSHIP ACROSS 8 AGILE SPRINTS',
+      'DAILY STAND-UPS AND SPRINT TESTING',
+      'ITERATIVE USER-FEEDBACK PRIORITIZATION',
     ],
-    frames: [
-      {
-        kind: 'image',
-        src: '/work/opencv-image-editor/frame-1.jpg',
-        width: 1600,
-        height: 1000,
-        alt: 'OpenCV Image Editor before any upload: the Upload Your Image card with no file chosen',
-        caption: 'The empty state: the upload card with no file chosen, and the Apply Grayscale and Crop Image buttons below the picker.',
-      },
-      {
-        kind: 'image',
-        src: '/work/opencv-image-editor/frame-2.jpg',
-        width: 780,
-        height: 1688,
-        alt: 'OpenCV Image Editor on a phone: the grayscale preview with full-width buttons stacked below',
-        caption: 'Phone layout after Apply Grayscale: full-width buttons stacked under the grayscale preview.',
-      },
-    ],
-    outcome: 'Live at nextjs-opencv-image-editor.vercel.app, with the source on GitHub.',
-  },
-];
-
-export const experienceSection: {
-  track: Track;
-  nowLabel: string;
-} = {
-  track: { id: 'A1', name: 'Experience' },
-  nowLabel: 'Now',
-};
-
-export const experience: Experience[] = [
-  {
-    company: 'Ternak Klip (PT Media Klip Nusantara)',
-    title: 'Software engineer',
-    period: 'Jul 2026 to Present',
-    current: true,
-    description:
-      'Building creator-campaign workflows and transactional reward settlements with Next.js, Go and PostgreSQL, Xendit virtual account payouts with idempotency guards, and double-entry accounting in NestJS.',
-    tech: ['Next.js', 'Go (Gin)', 'NestJS', 'PostgreSQL', 'Xendit', 'Drizzle ORM'],
-  },
-  {
-    company: 'PT Optimal Untuk Negeri',
-    title: 'Software engineer',
-    period: 'Aug 2025 to Jul 2026',
-    description:
-      'Built full-stack production features for cbtoptimal.com across 8.4K+ users: timed exams in React, APIs in Go (Fiber), Mayar.id payments, Groq analytics, and DigitalOcean cloud infrastructure.',
-    tech: ['React', 'Go (Fiber)', 'PostgreSQL', 'DigitalOcean', 'Nginx', 'Mayar.id', 'Groq'],
-  },
-  {
-    company: 'PT Formulatrix Indonesia',
-    title: 'Software engineer intern',
-    period: 'Jan 2025 to Mar 2025',
-    description:
-      'Fixed React.js bugs and Redux state-management issues, refactored frontend components to team standards, and contributed to code review and Agile discussions.',
-    tech: ['React', 'Redux', 'SCSS', 'MUI'],
-  },
-  {
-    company: 'PT Pupuk Indonesia (Persero)',
-    title: 'Full stack engineer intern',
-    period: 'Aug 2023 to Oct 2023',
-    description:
-      'Built internal REST APIs with FastAPI, Python, and MongoDB; configured Nginx on Linux VPS and developed responsive React and Tailwind CSS interfaces.',
-    tech: ['FastAPI', 'Python', 'MongoDB', 'Nginx', 'React', 'Tailwind CSS'],
-  },
-  {
-    company: 'Computer Science Student Association (HMIK)',
-    title: 'Head of project management',
-    period: 'Jan 2023 to Nov 2023',
-    description:
-      'Led delivery of the student association website in Next.js and Tailwind CSS with real-time API integration and stakeholder coordination.',
-    tech: ['Next.js', 'Tailwind CSS'],
-  },
-];
-
-export const stackSection: { track: Track } = {
-  track: { id: 'Bin', name: 'Stack' },
-};
-
-export const stack: StackBlock[] = [
-  {
-    layer: 'screen',
-    items: ['React', 'Next.js', 'TypeScript', 'JavaScript', 'Tailwind CSS', 'Redux', 'SCSS', 'MUI'],
-  },
-  {
-    layer: 'server',
-    items: ['Go (Fiber, Chi, Gin)', 'NestJS', 'FastAPI', 'tRPC'],
-  },
-  {
-    layer: 'data',
-    items: ['PostgreSQL', 'MySQL', 'MongoDB', 'Supabase', 'Prisma'],
-  },
-  {
-    layer: 'ship',
-    items: ['Docker', 'Nginx', 'DigitalOcean', 'AWS', 'Vercel', 'Git and GitHub'],
-  },
-];
-
-export const methodSection: { track: Track; heading: string } = {
-  track: { id: 'V2', name: 'Method' },
-  heading: 'Two projects, cut two ways.',
-};
-
-export const methods: Method[] = [
-  {
-    name: 'Agile',
-    title: 'Learning Skill, 2023 to 2024',
-    body: 'I led the team on Learning Skill, a community platform for trading skills and knowledge for free. We worked in short sprints with daily stand-ups and tested every sprint, so priorities could move when users told us something new.',
-    image: {
+    stack: ['NEXT.JS', 'REACT', 'TYPESCRIPT', 'AGILE SCRUM'],
+    links: [],
+    preview: {
       kind: 'image',
       src: '/work/method/learningskill.jpg',
       width: 1600,
       height: 882,
       alt: 'Learning Skill sign-in screen with the book logo',
     },
-    cut: { kind: 'sprints', count: 8, label: 'Sprint' },
+    gallery: [
+      {
+        layout: 'full',
+        item: {
+          kind: 'image',
+          src: '/work/method/learningskill.jpg',
+          width: 1600,
+          height: 882,
+          alt: 'Learning Skill sign-in screen with the book logo',
+          caption: 'SIGN-IN INTERFACE',
+        },
+      },
+    ],
+    ogImage: '/work/method/learningskill.jpg',
   },
   {
-    name: 'Waterfall',
-    title: 'Thesis: graduation prediction, 2024',
-    body: 'My thesis at Pertamina University was a web system that predicts whether a computer science student will graduate on time, using Naive Bayes on academic records. Requirements came from questionnaires and interviews, then design, build and test, in that order. The fixed order kept the thesis on schedule and made late changes expensive.',
-    image: {
+    number: '07',
+    code: 'GP',
+    slug: 'graduation-prediction',
+    title: 'GRADUATION PREDICTION',
+    tagline: 'PERTAMINA UNIVERSITY THESIS SYSTEM CLASSIFYING GRADUATION OUTCOMES.',
+    category: 'web',
+    withCredit: 'PERTAMINA UNIVERSITY',
+    year: '2024',
+    summary:
+      'BACHELOR THESIS WEB SYSTEM PREDICTING WHETHER A COMPUTER SCIENCE STUDENT WILL GRADUATE ON TIME USING NAIVE BAYES.',
+    context:
+      'EXECUTED WITH WATERFALL METHODOLOGY: QUESTIONNAIRES AND INTERVIEWS FOR REQUIREMENTS, THEN DESIGN, BUILD, AND TESTING IN ORDER.',
+    outcome:
+      'COMPLETED ON SCHEDULE AS BACHELOR OF COMPUTER SCIENCE THESIS AT PERTAMINA UNIVERSITY.',
+    highlights: [
+      'NAIVE BAYES CLASSIFICATION ON ACADEMIC RECORDS',
+      'STRUCTURED REQUIREMENTS FROM QUESTIONNAIRES & INTERVIEWS',
+      'END-TO-END WATERFALL DELIVERY: REQUIREMENTS TO TEST',
+    ],
+    stack: ['PYTHON', 'NAIVE BAYES', 'WEB APP', 'WATERFALL'],
+    links: [],
+    preview: {
       kind: 'image',
       src: '/work/method/appthesis.jpg',
       width: 1600,
       height: 882,
-      alt: 'Welcome screen of the graduation prediction system, in Indonesian',
+      alt: 'Welcome screen of the graduation prediction system in Indonesian',
     },
-    cut: { kind: 'phases', phases: ['Requirements', 'Design', 'Build', 'Test'] },
+    gallery: [
+      {
+        layout: 'full',
+        item: {
+          kind: 'image',
+          src: '/work/method/appthesis.jpg',
+          width: 1600,
+          height: 882,
+          alt: 'Welcome screen of the graduation prediction thesis web system',
+          caption: 'THESIS WELCOME SCREEN',
+        },
+      },
+    ],
+    ogImage: '/work/method/appthesis.jpg',
   },
 ];
-
-export const footer: {
-  track: Track;
-  heading: string;
-  cta: string;
-  watched: string;
-  backToTop: string;
-  copyright: string;
-  colophon: string;
-} = {
-  track: { id: 'Export', name: 'Contact' },
-  heading: 'Got a role or a project?',
-  cta: 'Email me',
-  watched: 'Watched {tc} of this sequence',
-  backToTop: 'Back to top',
-  copyright: '© 2026 Farhan Alwahid',
-  colophon: 'Set in Bricolage Grotesque and TikTok Sans. Built with Next.js, GSAP and Lenis.',
-};
-
-export const casePage: {
-  clipLabel: string;
-  back: string;
-  tracks: string;
-  subtitles: Track;
-  role: string;
-  year: string;
-  stack: string;
-  links: string;
-  context: string;
-  idea: string;
-  checks: string;
-  frames: string;
-  frameLabel: string;
-  outcome: string;
-  next: string;
-  newTab: string;
-} = {
-  clipLabel: 'Clip {n} of {total}',
-  back: 'All clips',
-  tracks: 'Tracks',
-  subtitles: { id: 'S1', name: 'Subtitles' },
-  role: 'Role',
-  year: 'Year',
-  stack: 'Stack',
-  links: 'Links',
-  context: 'Context',
-  idea: 'Idea',
-  checks: 'Checks',
-  frames: 'Frames',
-  frameLabel: 'Frame {n}',
-  outcome: 'Outcome',
-  next: 'Next clip',
-  newTab: '(opens in a new tab)',
-};
-
-export const notFound: {
-  title: string;
-  field: string;
-  heading: string;
-  body: string;
-  cta: string;
-} = {
-  title: 'Media offline',
-  field: 'Media offline',
-  heading: 'This clip is offline.',
-  body: 'The link points to footage that isn’t here. It may be mistyped, or the page has moved.',
-  cta: 'Back to the timeline',
-};

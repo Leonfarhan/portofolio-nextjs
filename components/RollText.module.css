@@ -1,0 +1,39 @@
+.mask {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  line-height: 1.12;
+}
+
+.inner {
+  display: inline-block;
+  position: relative;
+  transition: transform 0.38s var(--o6);
+  will-change: transform;
+}
+
+.clone {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 100%;
+  color: var(--roll-hover, var(--a));
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  :global(html:not([data-motion='reduced'])) :global(a:hover) .inner,
+  :global(html:not([data-motion='reduced'])) :global(button:hover) .inner,
+  :global(html:not([data-motion='reduced'])) :global(a:focus-visible) .inner,
+  :global(html:not([data-motion='reduced'])) :global(button:focus-visible) .inner {
+    transform: translateY(-100%);
+  }
+}
+
+:global(html[data-motion='reduced']) .inner {
+  transition: none;
+}
+
+:global(html[data-motion='reduced']) .clone {
+  display: none;
+}

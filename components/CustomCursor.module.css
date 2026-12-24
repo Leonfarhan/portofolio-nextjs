@@ -1,0 +1,64 @@
+.dot {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: 9520;
+  pointer-events: none;
+  inline-size: 6px;
+  block-size: 6px;
+  background: var(--a);
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.ring {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: 9510;
+  pointer-events: none;
+  inline-size: 26px;
+  block-size: 26px;
+  border: 1px solid rgba(255, 85, 0, 0.55);
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  will-change: transform, opacity, border-color;
+}
+
+.pill {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: 9530;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.48rem 0.85rem;
+  background: var(--a);
+  color: var(--b);
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  transform: translate(-50%, -50%) scale(0);
+  opacity: 0;
+  white-space: nowrap;
+  will-change: transform, opacity;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .dot,
+  .ring,
+  .pill {
+    display: none;
+  }
+}
+
+:global(html[data-motion='reduced']) .dot,
+:global(html[data-motion='reduced']) .ring,
+:global(html[data-motion='reduced']) .pill {
+  display: none;
+}

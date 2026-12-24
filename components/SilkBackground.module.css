@@ -1,0 +1,45 @@
+.root {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  background: #08080a;
+}
+
+.canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+/* Graceful CSS fallback when WebGL context is unavailable */
+.fallback {
+  position: absolute;
+  inset: -12%;
+  background:
+    radial-gradient(ellipse 68% 42% at 68% 24%, rgba(196, 190, 178, 0.28) 0%, rgba(44, 44, 52, 0.2) 45%, transparent 72%),
+    radial-gradient(ellipse 52% 38% at 14% 86%, rgba(168, 162, 152, 0.22) 0%, transparent 66%),
+    radial-gradient(ellipse 46% 30% at 88% 82%, rgba(102, 102, 110, 0.16) 0%, transparent 68%),
+    linear-gradient(128deg, #060608 0%, #101014 38%, #070709 68%, #15151a 100%);
+  filter: blur(28px);
+  animation: silkDrift 22s ease-in-out infinite alternate;
+}
+
+.stackFallback {
+  opacity: 0.72;
+}
+
+.caseFallback {
+  opacity: 0.56;
+}
+
+@keyframes silkDrift {
+  0% {
+    transform: translate3d(-2%, -1%, 0) scale(1.02);
+  }
+  100% {
+    transform: translate3d(2%, 1.5%, 0) scale(1.08);
+  }
+}

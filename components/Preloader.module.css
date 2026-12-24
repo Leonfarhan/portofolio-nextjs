@@ -1,0 +1,134 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: transparent;
+  color: var(--w);
+  pointer-events: auto;
+  overflow: hidden;
+}
+
+.half {
+  position: absolute;
+  inset-inline: 0;
+  block-size: 50.5%;
+  background: var(--b);
+  will-change: transform;
+}
+
+.topHalf {
+  inset-block-start: 0;
+  border-block-end: 1px solid rgba(255, 85, 0, 0.28);
+}
+
+.bottomHalf {
+  inset-block-end: 0;
+  border-block-start: 1px solid rgba(255, 85, 0, 0.28);
+}
+
+.frameTop {
+  position: absolute;
+  inset-block-start: var(--g);
+  inset-inline: var(--g);
+  inset-block-end: 0;
+  border-inline: 1px solid var(--line-dark);
+  border-block-start: 1px solid var(--line-dark);
+  pointer-events: none;
+}
+
+.frameBottom {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: var(--g);
+  inset-block-end: var(--g);
+  border-inline: 1px solid var(--line-dark);
+  border-block-end: 1px solid var(--line-dark);
+  pointer-events: none;
+}
+
+.seam {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline: 0;
+  block-size: 2px;
+  margin-block-start: -1px;
+  background: var(--a);
+  box-shadow: 0 0 24px rgba(255, 85, 0, 0.72);
+  transform-origin: center center;
+  transform: scaleX(0);
+  z-index: 3;
+  will-change: transform, opacity;
+}
+
+.center {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.markWrap {
+  position: relative;
+  inline-size: 8.4rem;
+  block-size: 2.55rem;
+  overflow: hidden;
+}
+
+.mark {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  color: var(--w);
+}
+
+.markCurtain {
+  position: absolute;
+  inset: 0;
+  background: var(--b);
+  transform-origin: right center;
+  transform: scaleX(1);
+  will-change: transform;
+}
+
+.giantPct {
+  font-size: clamp(6rem, 11vw, 13rem);
+  font-weight: 700;
+  line-height: 0.88;
+  letter-spacing: -0.04em;
+  color: var(--a);
+  font-variant-numeric: tabular-nums;
+}
+
+.caption {
+  font-size: max(10px, 1rem);
+  color: var(--w);
+  letter-spacing: 0.14em;
+  min-block-size: 1.2em;
+}
+
+.status {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: calc(var(--g) * 1.4);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: calc(var(--g) * 1.6);
+  font-size: max(10px, 1.05rem);
+  letter-spacing: 0.08em;
+  line-height: 1;
+  color: var(--muted-dark);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.tag {
+  color: var(--a);
+}

@@ -1,0 +1,102 @@
+.rail {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 40;
+  block-size: 4.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: var(--g);
+  background: rgba(8, 8, 10, 0.92);
+  color: var(--w);
+  border-block-end: 1px solid var(--line-dark);
+  backdrop-filter: blur(8px);
+  transform: translateY(-100%);
+  pointer-events: none;
+  transition: transform 0.38s var(--o6);
+}
+
+.visible {
+  transform: translateY(0%);
+  pointer-events: auto;
+}
+
+.left {
+  display: flex;
+  align-items: center;
+  gap: 1.6rem;
+}
+
+.markBtn {
+  display: inline-flex;
+  align-items: center;
+  color: var(--w);
+  transition: color 0.18s var(--o3);
+}
+
+@media (hover: hover) {
+  .markBtn:hover {
+    color: var(--a);
+  }
+}
+
+.mark {
+  inline-size: 4.4rem;
+  block-size: auto;
+}
+
+.clock {
+  font-size: max(10px, 1rem);
+  color: var(--muted-dark);
+  white-space: nowrap;
+}
+
+.right {
+  display: flex;
+  align-items: center;
+  gap: 1.6rem;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  font-size: max(10px, 1.1rem);
+}
+
+.progressPct {
+  font-size: max(10px, 1rem);
+  color: var(--a);
+  min-inline-size: 3.4ch;
+  text-align: right;
+}
+
+.progressLine {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -1px;
+  block-size: 2px;
+  background: var(--a);
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+@media (max-width: 768px) {
+  .clock {
+    display: none;
+  }
+
+  .nav {
+    gap: 1rem;
+  }
+
+  .stackNavItem {
+    display: none;
+  }
+}
+
+:global(html[data-motion='reduced']) .rail {
+  transition: none;
+}
