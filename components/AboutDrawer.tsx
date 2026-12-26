@@ -262,8 +262,8 @@ export function AboutDrawer({ open, onRequestClose }: AboutDrawerProps) {
           </div>
         </div>
 
-        <section className={styles.row} aria-label="Overview" data-ab-reveal="">
-          <div className={`${styles.labelCell} mono`}>{aboutData.aboutLabel}</div>
+        <section className={styles.row} aria-labelledby="ab-overview-label" data-ab-reveal="">
+          <div id="ab-overview-label" className={`${styles.labelCell} mono`}>{aboutData.aboutLabel}</div>
           <div className={styles.contentCell}>
             {aboutData.paragraphs.map((p) => (
               <p key={p}>{p}</p>
@@ -296,8 +296,8 @@ export function AboutDrawer({ open, onRequestClose }: AboutDrawerProps) {
           </div>
         </div>
 
-        <section className={styles.row} aria-label="Experience" data-ab-reveal="">
-          <div className={`${styles.labelCell} mono`}>{aboutData.experienceLabel}</div>
+        <section className={styles.row} aria-labelledby="ab-exp-label" data-ab-reveal="">
+          <div id="ab-exp-label" className={`${styles.labelCell} mono`}>{aboutData.experienceLabel}</div>
           <div className={styles.expList}>
             {aboutData.experience.map((item) => (
               <article key={item.company} className={styles.expItem}>
@@ -312,8 +312,8 @@ export function AboutDrawer({ open, onRequestClose }: AboutDrawerProps) {
           </div>
         </section>
 
-        <section className={styles.row} aria-label="Technical stack" data-ab-reveal="">
-          <div className={`${styles.labelCell} mono`}>{aboutData.stackLabel}</div>
+        <section className={styles.row} aria-labelledby="ab-stack-label" data-ab-reveal="">
+          <div id="ab-stack-label" className={`${styles.labelCell} mono`}>{aboutData.stackLabel}</div>
           <div className={styles.stackList}>
             {aboutData.stack.map((group) => (
               <div key={group.label} className={styles.stackRow}>
@@ -324,8 +324,8 @@ export function AboutDrawer({ open, onRequestClose }: AboutDrawerProps) {
           </div>
         </section>
 
-        <section className={styles.row} aria-label="Contact links" data-ab-reveal="">
-          <div className={`${styles.labelCell} mono`}>{aboutData.contactLabel}</div>
+        <section className={styles.row} aria-labelledby="ab-contact-label" data-ab-reveal="">
+          <div id="ab-contact-label" className={`${styles.labelCell} mono`}>{aboutData.contactLabel}</div>
           <div className={styles.contentCell}>
             <div className={styles.socialRow}>
               {site.socials.map((social, idx) => (

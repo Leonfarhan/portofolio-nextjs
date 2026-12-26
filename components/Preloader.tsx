@@ -157,8 +157,7 @@ export function Preloader({ onRevealStart, onDone }: PreloaderProps) {
       id="lo"
       ref={overlayRef}
       className={styles.overlay}
-      role="status"
-      aria-label="Loading portfolio"
+      aria-hidden="true"
     >
       <div ref={topHalfRef} className={`${styles.half} ${styles.topHalf}`} aria-hidden="true">
         <div className={styles.frameTop} />

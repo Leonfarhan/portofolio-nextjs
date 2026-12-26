@@ -89,7 +89,6 @@
   line-height: 0.88;
   letter-spacing: -0.025em;
   color: var(--w);
-  will-change: transform;
 }
 
 .rule {
@@ -120,12 +119,10 @@
   inline-size: 100%;
   overflow: hidden;
   background: #111114;
-  will-change: clip-path;
 }
 
 .mediaScale {
   overflow: hidden;
-  will-change: transform;
 }
 
 .pairRow {
@@ -246,6 +243,7 @@
   font-size: max(12px, 1.32rem);
   line-height: 1.32;
   color: var(--w);
+  text-wrap: pretty;
 }
 
 .highlights {
@@ -345,11 +343,6 @@
     scroll-snap-type: x mandatory;
     gap: 1rem;
     padding: 1.8rem var(--g) 1rem;
-    scrollbar-width: none;
-  }
-
-  .gallery::-webkit-scrollbar {
-    display: none;
   }
 
   .pairRow {

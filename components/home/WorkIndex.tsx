@@ -238,10 +238,10 @@ export function WorkIndex() {
   }, [visibleProjects, reducedMotion]);
 
   return (
-    <section id="ho-wo" ref={sectionRef} className={styles.work} aria-label="Selected works">
+    <section id="ho-wo" ref={sectionRef} className={styles.work} aria-labelledby="ho-wo-title">
       <div className={styles.header}>
         <div className={styles.headingGroup}>
-          <h2 ref={headingRef} className={styles.heading}>
+          <h2 id="ho-wo-title" ref={headingRef} className={styles.heading}>
             SELECTED WORKS
           </h2>
           <span className={`${styles.count} mono`}>
@@ -312,6 +312,7 @@ export function WorkIndex() {
                         width={project.preview.width}
                         height={project.preview.height}
                         sizes="(max-width: 899px) 100vw, 42vw"
+                        fetchPriority={idx === 0 ? undefined : 'low'}
                         className={styles.previewImg}
                       />
                     ) : (

@@ -16,7 +16,7 @@ type ProjectDetailProps = {
   next: Project;
 };
 
-function renderMediaItem(item: GalleryItem, project: Project, isPair: boolean) {
+function renderMediaItem(item: GalleryItem, project: Project, isPair: boolean, isLcp: boolean) {
   if (item.kind === 'image') {
     return (
       <figure>
@@ -27,6 +27,7 @@ function renderMediaItem(item: GalleryItem, project: Project, isPair: boolean) {
             width={item.width}
             height={item.height}
             sizes={isPair ? '(max-width: 900px) 88vw, 30vw' : '(max-width: 900px) 88vw, 60vw'}
+            priority={isLcp}
             className={styles.mediaImg}
           />
         </div>
@@ -299,7 +300,7 @@ export function ProjectDetail({ project, next }: ProjectDetailProps) {
                 onPointerMove={handleFrameMove}
                 onPointerLeave={handleFrameLeave}
               >
-                {renderMediaItem(row.item, project, false)}
+                {renderMediaItem(row.item, project, false, rowIdx === 0)}
               </div>
             ) : (
               <div key={rowIdx} className={styles.pairRow} data-gallery-frame="">
@@ -310,7 +311,7 @@ export function ProjectDetail({ project, next }: ProjectDetailProps) {
                     onPointerMove={handleFrameMove}
                     onPointerLeave={handleFrameLeave}
                   >
-                    {renderMediaItem(item, project, true)}
+                    {renderMediaItem(item, project, true, rowIdx === 0 && itemIdx === 0)}
                   </div>
                 ))}
               </div>

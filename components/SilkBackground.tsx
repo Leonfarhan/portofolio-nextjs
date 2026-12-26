@@ -229,9 +229,30 @@ export function SilkBackground({ variant = 'hero', className }: SilkBackgroundPr
     let width = 1;
     let height = 1;
     let isVisible = true;
+    let isPageActive = !document.hidden;
+    let contextLost = false;
     let elapsed = 0;
     const mouseTarget = { x: 0, y: 0 };
     const mouseCurrent = { x: 0, y: 0 };
+
+    const onContextLost = (event: Event) => {
+      event.preventDefault();
+      contextLost = true;
+      setUseFallback(true);
+    };
+
+    const onContextRestored = () => {
+      contextLost = false;
+      setUseFallback(false);
+    };
+
+    const onVisibilityChange = () => {
+      isPageActive = !document.hidden;
+    };
+
+    canvas.addEventListener('webglcontextlost', onContextLost);
+    canvas.addEventListener('webglcontextrestored', onContextRestored);
+    document.addEventListener('visibilitychange', onVisibilityChange);
 
     const resize = () => {
       const rw = Math.max(1, Math.floor(root.clientWidth || window.innerWidth));
@@ -268,6 +289,7 @@ export function SilkBackground({ variant = 'hero', className }: SilkBackgroundPr
     }
 
     const renderFrame = () => {
+      if (contextLost) return;
       gl.uniform1f(uTime, elapsed);
       gl.uniform2f(uMouse, mouseCurrent.x, mouseCurrent.y);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
@@ -276,7 +298,7 @@ export function SilkBackground({ variant = 'hero', className }: SilkBackgroundPr
     renderFrame();
 
     const tick = (_time: number, deltaTime: number) => {
-      if (!isVisible) return;
+      if (!isVisible || !isPageActive || contextLost) return;
       const dt = Math.min(0.05, deltaTime / 1000);
       elapsed += dt;
       mouseCurrent.x += (mouseTarget.x - mouseCurrent.x) * Math.min(1, dt * 1.8);
@@ -290,6 +312,9 @@ export function SilkBackground({ variant = 'hero', className }: SilkBackgroundPr
       gsap.ticker.remove(tick);
       ro.disconnect();
       io.disconnect();
+      canvas.removeEventListener('webglcontextlost', onContextLost);
+      canvas.removeEventListener('webglcontextrestored', onContextRestored);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       if (fine) window.removeEventListener('pointermove', onPointerMove);
       if (buf) gl.deleteBuffer(buf);
       gl.deleteProgram(program);

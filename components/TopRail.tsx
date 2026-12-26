@@ -24,6 +24,7 @@ function formatJakartaTime(): string {
 
 export function TopRail() {
   const { openAbout, scrollToTarget, subscribeScroll, reducedMotion } = usePortfolio();
+  const headerRef = useRef<HTMLElement>(null);
   const progressLineRef = useRef<HTMLSpanElement>(null);
   const markRef = useRef<HTMLSpanElement>(null);
   const [visible, setVisible] = useState(false);
@@ -31,6 +32,11 @@ export function TopRail() {
   const [clock, setClock] = useState('');
 
   const projectCount = String(projects.length).padStart(2, '0');
+
+  useEffect(() => {
+    const header = headerRef.current;
+    if (header) header.inert = !visible;
+  }, [visible]);
 
   useEffect(() => {
     setClock(formatJakartaTime());
@@ -92,9 +98,9 @@ export function TopRail() {
 
   return (
     <header
+      ref={headerRef}
       id="top-rail"
       className={visible ? `${styles.rail} ${styles.visible}` : styles.rail}
-      aria-label="Quick navigation"
     >
       <div className={styles.left}>
         <button
@@ -113,7 +119,7 @@ export function TopRail() {
       </div>
 
       <div className={styles.right}>
-        <nav aria-label="Sticky navigation" className={styles.nav}>
+        <nav aria-label="Sticky" className={styles.nav}>
           <button type="button" onClick={() => scrollToTarget('#ho-wo')}>
             <RollText>{`WORKS (${projectCount})`}</RollText>
           </button>

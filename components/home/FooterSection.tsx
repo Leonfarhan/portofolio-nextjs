@@ -136,7 +136,7 @@ export function FooterSection() {
   }, [reducedMotion]);
 
   return (
-    <footer id="ho-fo" ref={footerRef} className={`${styles.footer} grain`} aria-label="Footer">
+    <footer id="ho-fo" ref={footerRef} className={`${styles.footer} grain`}>
       <div id="ho-fo-me" ref={topBarRef} className={styles.topBar}>
         <div className={styles.col}>
           <span className={`${styles.colLabel} mono`}>NAVIGATION</span>

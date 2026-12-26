@@ -121,6 +121,7 @@ export function AsciiSilhouette({
     let cells: Cell[] = [];
     let fontSize = 10;
     let isVisible = true;
+    let isPageActive = !document.hidden;
     let pointerActive = false;
     let pointerX = -9999;
     let pointerY = -9999;
@@ -261,13 +262,18 @@ export function AsciiSilhouette({
       pointerActive = false;
     };
 
+    const onVisibilityChange = () => {
+      isPageActive = !document.hidden;
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
     if (interactive) {
       window.addEventListener('pointermove', onPointerMove, { passive: true });
       document.addEventListener('mouseleave', onPointerLeave);
     }
 
     const tick = (_time: number, deltaTime: number) => {
-      if (!isVisible || width === 0 || height === 0) return;
+      if (!isVisible || !isPageActive || width === 0 || height === 0) return;
       const dt = Math.min(0.05, deltaTime / 1000);
       elapsed += dt;
       scrollEnergyRef.current *= Math.pow(0.9, dt * 60);
@@ -406,6 +412,7 @@ export function AsciiSilhouette({
       unsubScroll();
       ro.disconnect();
       io.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       if (interactive) {
         window.removeEventListener('pointermove', onPointerMove);
         document.removeEventListener('mouseleave', onPointerLeave);

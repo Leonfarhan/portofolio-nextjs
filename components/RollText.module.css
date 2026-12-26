@@ -10,7 +10,6 @@
   display: inline-block;
   position: relative;
   transition: transform 0.38s var(--o6);
-  will-change: transform;
 }
 
 .clone {
@@ -26,6 +25,7 @@
   :global(html:not([data-motion='reduced'])) :global(button:hover) .inner,
   :global(html:not([data-motion='reduced'])) :global(a:focus-visible) .inner,
   :global(html:not([data-motion='reduced'])) :global(button:focus-visible) .inner {
+    will-change: transform;
     transform: translateY(-100%);
   }
 }

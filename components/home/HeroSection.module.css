@@ -26,7 +26,6 @@
   z-index: 1;
   pointer-events: none;
   overflow: hidden;
-  will-change: opacity;
 }
 
 .heroTop {
@@ -102,7 +101,6 @@
 
 .wordParallax {
   display: inline-block;
-  will-change: transform;
 }
 
 .giantWord {
@@ -127,7 +125,6 @@
   display: inline-block;
   cursor: default;
   transform-origin: bottom center;
-  will-change: transform, color;
 }
 
 .wordRowTwo {
@@ -145,7 +142,6 @@
 .tagParallax {
   block-size: 100%;
   transform-style: preserve-3d;
-  will-change: transform;
 }
 
 .vermilionTag {
@@ -198,7 +194,6 @@
   inset-inline: 0;
   block-size: 1px;
   transform-origin: left center;
-  will-change: transform, opacity;
 }
 
 .lowerRuleFill {
@@ -207,7 +202,6 @@
   block-size: 100%;
   background: var(--line-dark);
   transform-origin: left center;
-  will-change: transform;
 }
 
 .manifestoCol {
@@ -223,6 +217,7 @@
   line-height: 1.18;
   letter-spacing: 0.01em;
   color: var(--w);
+  text-wrap: pretty;
 }
 
 .ctaRow {
@@ -289,7 +284,6 @@
   overflow: hidden;
   border: 1px solid var(--line-dark);
   transform-style: preserve-3d;
-  will-change: transform, opacity;
 }
 
 .cornerTick {
@@ -492,6 +486,7 @@
   line-height: 0.98;
   letter-spacing: -0.02em;
   color: var(--w);
+  text-wrap: balance;
 }
 
 .statsGrid {

@@ -680,7 +680,7 @@ export function HeroSection() {
     <section
       id="ho-he"
       className={morphActive ? `${styles.hero} ${styles.morphActive}` : styles.hero}
-      aria-label="Introduction"
+      aria-labelledby="ho-he-0-ti"
     >
       <div ref={stageRef} className={styles.stage}>
         <div ref={stickyRef} className={styles.stageSticky}>
@@ -711,7 +711,7 @@ export function HeroSection() {
                 </span>
               </div>
 
-              <nav aria-label="Primary navigation" className={styles.utilityNav}>
+              <nav aria-label="Primary" className={styles.utilityNav}>
                 <button type="button" onClick={() => scrollToTarget('#ho-wo')}>
                   <RollText>{`WORKS (${projectCount})`}</RollText>
                 </button>

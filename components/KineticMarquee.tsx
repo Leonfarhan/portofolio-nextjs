@@ -168,7 +168,7 @@ export function KineticMarquee({
     <section
       ref={bandRef}
       className={`${styles.band} ${tone === 'vermilion' ? styles.vermilion : styles.obsidian} ${secondaryItems ? styles.dualBand : ''}`}
-      aria-label="Engineering disciplines ticker"
+      aria-label={tone === 'vermilion' ? 'Engineering disciplines ticker' : 'Highlights and metrics ticker'}
       onPointerEnter={() => {
         hoveredRef.current = true;
       }}

@@ -9,7 +9,6 @@
   padding: 2.8rem var(--g) 1.6rem;
   overflow: clip;
   z-index: 2;
-  will-change: clip-path;
 }
 
 .topBar {
@@ -59,6 +58,7 @@
   line-height: 0.96;
   letter-spacing: -0.025em;
   color: var(--b);
+  text-wrap: balance;
 }
 
 .bottomMeta {
@@ -96,14 +96,12 @@
 .wordmarkChar {
   display: inline-block;
   transform-origin: bottom center;
-  will-change: transform;
 }
 
 .wordmarkCharInner {
   display: inline-block;
   cursor: default;
   transform-origin: bottom center;
-  will-change: transform, color;
 }
 
 @media (max-width: 768px) {

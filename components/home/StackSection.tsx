@@ -86,13 +86,13 @@ export function StackSection() {
   }, [reducedMotion]);
 
   return (
-    <section id="ho-st" ref={sectionRef} className={styles.section} aria-label="Architecture and stack">
+    <section id="ho-st" ref={sectionRef} className={styles.section} aria-labelledby="ho-st-title">
       <SilkBackground variant="stack" className={styles.silkBg} />
       <div className={styles.header}>
         <span ref={eyebrowRef} className={`${styles.eyebrow} mono`}>
           [ 03 / ARCHITECTURE &amp; STACK ]
         </span>
-        <h2 ref={headingRef} className={styles.heading}>
+        <h2 id="ho-st-title" ref={headingRef} className={styles.heading}>
           FOUR LAYERS. ONE ENGINEER.
         </h2>
       </div>

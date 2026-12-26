@@ -139,7 +139,6 @@
   clip-path: inset(0% 0% 0% 0%);
   visibility: hidden;
   z-index: 0;
-  will-change: clip-path;
 }
 
 .previewLayerActiveStatic {
@@ -150,7 +149,6 @@
 .previewInner {
   inline-size: 100%;
   block-size: 100%;
-  will-change: transform;
 }
 
 .previewImg {
