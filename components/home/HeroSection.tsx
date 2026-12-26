@@ -66,6 +66,8 @@ export function HeroSection() {
   const countedRef = useRef(false);
 
   const [morphActive, setMorphActive] = useState(false);
+  const [silkPaused, setSilkPaused] = useState(false);
+  const silkPausedRef = useRef(false);
   const [clock, setClock] = useState('');
 
   const projectCount = String(projects.length).padStart(2, '0');
@@ -377,6 +379,12 @@ export function HeroSection() {
           onUpdate: (self) => {
             if (self.progress >= 0.36) runCounters();
             else if (self.progress < 0.12) countedRef.current = false;
+
+            const shouldPauseSilk = self.progress >= 0.34;
+            if (silkPausedRef.current !== shouldPauseSilk) {
+              silkPausedRef.current = shouldPauseSilk;
+              setSilkPaused(shouldPauseSilk);
+            }
           },
         },
       });
@@ -475,11 +483,15 @@ export function HeroSection() {
       }
 
       return () => {
+        silkPausedRef.current = false;
+        setSilkPaused(false);
         headingSplit?.revert();
       };
     });
 
     mm.add('(max-width: 768px)', () => {
+      silkPausedRef.current = false;
+      setSilkPaused(false);
       setMorphActive(false);
     });
 
@@ -685,13 +697,13 @@ export function HeroSection() {
       <div ref={stageRef} className={styles.stage}>
         <div ref={stickyRef} className={styles.stageSticky}>
           <div ref={bgGridWrapRef} className={styles.bgGridWrap} aria-hidden="true">
-            <SilkBackground variant="hero" />
+            <SilkBackground variant="hero" paused={silkPaused} />
           </div>
 
           <div ref={morphLayerRef} className={styles.morphLayer} aria-hidden="true">
             <div ref={morphTiltRef} className={styles.morphTilt}>
               <div ref={morphImgWrapRef} className={styles.morphImgWrap}>
-                <AsciiSilhouette alt="" variant="morph" interactive />
+                {morphActive ? <AsciiSilhouette alt="" variant="morph" interactive /> : null}
               </div>
             </div>
           </div>
@@ -845,12 +857,22 @@ export function HeroSection() {
                 >
                   <span className={`${styles.cornerTick} ${styles.tickTL}`} aria-hidden="true" />
                   <span className={`${styles.cornerTick} ${styles.tickBR}`} aria-hidden="true" />
-                  <div className={styles.portraitFallbackImg}>
-                    <AsciiSilhouette
-                      alt="Anonymous interactive ASCII silhouette representing Farhan Alwahid"
-                      variant="hero"
-                      interactive
-                    />
+                  <div
+                    className={styles.portraitFallbackImg}
+                    {...(morphActive
+                      ? {
+                          role: 'img',
+                          'aria-label': 'Anonymous interactive ASCII silhouette representing Farhan Alwahid',
+                        }
+                      : {})}
+                  >
+                    {!morphActive ? (
+                      <AsciiSilhouette
+                        alt="Anonymous interactive ASCII silhouette representing Farhan Alwahid"
+                        variant="hero"
+                        interactive
+                      />
+                    ) : null}
                   </div>
                 </div>
               </div>
@@ -887,7 +909,7 @@ export function HeroSection() {
 
       <div className={`${styles.staticLedger} grain`}>
         <div className={styles.staticLedgerImg} aria-hidden="true">
-          <AsciiSilhouette alt="" variant="morph" interactive={false} />
+          {!morphActive ? <AsciiSilhouette alt="" variant="morph" interactive={false} /> : null}
         </div>
         <div className={styles.staticLedgerScrim} aria-hidden="true" />
         <div className={styles.staticLedgerInner}>{ledgerContent(false)}</div>

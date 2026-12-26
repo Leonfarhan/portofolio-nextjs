@@ -8,6 +8,7 @@ type SilkVariant = 'hero' | 'stack' | 'case';
 
 type SilkBackgroundProps = {
   variant?: SilkVariant;
+  paused?: boolean;
   className?: string;
 };
 
@@ -149,10 +150,15 @@ function compileShader(gl: WebGLRenderingContext, type: number, src: string): We
   return shader;
 }
 
-export function SilkBackground({ variant = 'hero', className }: SilkBackgroundProps) {
+export function SilkBackground({ variant = 'hero', paused = false, className }: SilkBackgroundProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const pausedRef = useRef(paused);
   const [useFallback, setUseFallback] = useState(false);
+
+  useEffect(() => {
+    pausedRef.current = paused;
+  }, [paused]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -226,8 +232,16 @@ export function SilkBackground({ variant = 'hero', className }: SilkBackgroundPr
     gl.uniform1f(uIntensity, cfg.intensity);
     gl.uniform1f(uSeed, cfg.seed);
 
+    const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
     let width = 1;
     let height = 1;
+    let adaptiveMul = 1;
+    let downscaled = false;
+    let slowFrames = 0;
+    let warmupElapsed = 0;
+    let frameAccum = 0;
+    const FRAME_INTERVAL = 1 / 36;
     let isVisible = true;
     let isPageActive = !document.hidden;
     let contextLost = false;
@@ -248,6 +262,10 @@ export function SilkBackground({ variant = 'hero', className }: SilkBackgroundPr
 
     const onVisibilityChange = () => {
       isPageActive = !document.hidden;
+      if (isPageActive) {
+        warmupElapsed = 0;
+        slowFrames = 0;
+      }
     };
 
     canvas.addEventListener('webglcontextlost', onContextLost);
@@ -257,7 +275,10 @@ export function SilkBackground({ variant = 'hero', className }: SilkBackgroundPr
     const resize = () => {
       const rw = Math.max(1, Math.floor(root.clientWidth || window.innerWidth));
       const rh = Math.max(1, Math.floor(root.clientHeight || window.innerHeight));
-      const scale = Math.min(window.devicePixelRatio || 1, 1.5) * 0.75;
+      const baseScale = fine
+        ? Math.min(window.devicePixelRatio || 1, 1.5) * 0.75
+        : 0.55;
+      const scale = baseScale * adaptiveMul;
       width = Math.max(1, Math.floor(rw * scale));
       height = Math.max(1, Math.floor(rh * scale));
       canvas.width = width;
@@ -283,7 +304,6 @@ export function SilkBackground({ variant = 'hero', className }: SilkBackgroundPr
       mouseTarget.y = -((event.clientY / window.innerHeight) * 2 - 1);
     };
 
-    const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     if (fine) {
       window.addEventListener('pointermove', onPointerMove, { passive: true });
     }
@@ -298,11 +318,34 @@ export function SilkBackground({ variant = 'hero', className }: SilkBackgroundPr
     renderFrame();
 
     const tick = (_time: number, deltaTime: number) => {
-      if (!isVisible || !isPageActive || contextLost) return;
-      const dt = Math.min(0.05, deltaTime / 1000);
-      elapsed += dt;
-      mouseCurrent.x += (mouseTarget.x - mouseCurrent.x) * Math.min(1, dt * 1.8);
-      mouseCurrent.y += (mouseTarget.y - mouseCurrent.y) * Math.min(1, dt * 1.8);
+      if (!isVisible || !isPageActive || contextLost || pausedRef.current) {
+        slowFrames = 0;
+        return;
+      }
+
+      warmupElapsed += deltaTime / 1000;
+      if (warmupElapsed > 1.5 && !downscaled) {
+        if (deltaTime > 38) {
+          slowFrames += 1;
+          if (slowFrames >= 12) {
+            downscaled = true;
+            adaptiveMul = 0.62;
+            slowFrames = 0;
+            resize();
+          }
+        } else {
+          slowFrames = Math.max(0, slowFrames - 1);
+        }
+      }
+
+      frameAccum += Math.min(0.05, deltaTime / 1000);
+      if (frameAccum < FRAME_INTERVAL) return;
+      const stepDt = Math.min(0.08, frameAccum);
+      frameAccum = 0;
+
+      elapsed += stepDt;
+      mouseCurrent.x += (mouseTarget.x - mouseCurrent.x) * Math.min(1, stepDt * 1.8);
+      mouseCurrent.y += (mouseTarget.y - mouseCurrent.y) * Math.min(1, stepDt * 1.8);
       renderFrame();
     };
 
@@ -330,6 +373,7 @@ export function SilkBackground({ variant = 'hero', className }: SilkBackgroundPr
     <div
       ref={rootRef}
       className={`${styles.root}${className ? ` ${className}` : ''}`}
+      data-silk-paused={paused ? 'true' : 'false'}
       aria-hidden="true"
     >
       {useFallback ? (

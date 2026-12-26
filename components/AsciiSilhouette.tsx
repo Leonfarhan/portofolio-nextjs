@@ -29,6 +29,8 @@ type Cell = {
   glyphIdx: number;
   flipRate: number;
   normY: number;
+  diag: number;
+  brightIdx: number;
 };
 
 const MASK_W = 96;
@@ -38,6 +40,36 @@ const RIM_GLYPHS = ['#', '%', '+', '/', '=', '0', '1', 'X'];
 const BODY_GLYPHS = ['0', '1', ':', ';', '+', '*', '/', '>', '░', '▒'];
 const BG_GLYPHS = ['·', '.', ':', '·', '.', ' '];
 const HOT_GLYPHS = ['#', '@', '+', '1', '0', '%', '/'];
+
+const VERMILION_STEPS = 16;
+const CHALK_STEPS = 16;
+const MONO_BRIGHT_STEPS = 8;
+const MONO_ALPHA_STEPS = 12;
+
+const VERMILION_LUT = Array.from({ length: VERMILION_STEPS }, (_, i) => {
+  const alpha = 0.08 + (i / (VERMILION_STEPS - 1)) * 0.92;
+  return `rgba(255, 85, 0, ${alpha.toFixed(3)})`;
+});
+
+const CHALK_LUT = Array.from({ length: CHALK_STEPS }, (_, i) => {
+  const alpha = 0.08 + (i / (CHALK_STEPS - 1)) * 0.92;
+  return `rgba(243, 241, 236, ${alpha.toFixed(3)})`;
+});
+
+const MONO_LUT = Array.from({ length: MONO_BRIGHT_STEPS * MONO_ALPHA_STEPS }, (_, idx) => {
+  const bIdx = Math.floor(idx / MONO_ALPHA_STEPS);
+  const aIdx = idx % MONO_ALPHA_STEPS;
+  const b = Math.round(152 + (bIdx / (MONO_BRIGHT_STEPS - 1)) * 96);
+  const alpha = 0.22 + (aIdx / (MONO_ALPHA_STEPS - 1)) * 0.73;
+  return `rgba(${b}, ${b - 2}, ${b - 7}, ${alpha.toFixed(3)})`;
+});
+
+function alphaIndex(alpha: number, min: number, max: number, steps: number): number {
+  const t = (alpha - min) / (max - min);
+  if (t <= 0) return 0;
+  if (t >= 1) return steps - 1;
+  return Math.round(t * (steps - 1));
+}
 
 let cachedMaskData: Uint8ClampedArray | null = null;
 
@@ -115,35 +147,204 @@ export function AsciiSilhouette({
 
     const maskData = getSilhouetteMask();
 
+    const isCoarse = window.matchMedia('(pointer: coarse)').matches;
+
     let width = 0;
     let height = 0;
     let dpr = 1;
     let cells: Cell[] = [];
     let fontSize = 10;
+    let fontStr = '500 10px var(--font-mono), "JetBrains Mono", ui-monospace, monospace';
     let isVisible = true;
     let isPageActive = !document.hidden;
     let pointerActive = false;
     let pointerX = -9999;
     let pointerY = -9999;
     let elapsed = 0;
+    let frameAccum = 0;
+    let displacedLastFrame = false;
 
     const gridColsForVariant = (w: number, h: number) => {
       if (variant === 'mini') return { cols: 20, rows: 26 };
       if (variant === 'morph') {
-        const cols = Math.max(60, Math.min(108, Math.round(w / 14)));
-        const rows = Math.max(40, Math.min(64, Math.round(h / 14)));
+        const cols = Math.max(48, Math.min(78, Math.round(w / 18.5)));
+        const rows = Math.max(32, Math.min(48, Math.round(h / 18.5)));
         return { cols, rows };
       }
-      const cols = Math.max(22, Math.min(56, Math.round(w / 9.5)));
-      const rows = Math.max(28, Math.min(74, Math.round(h / 10)));
+      const cols = Math.max(22, Math.min(46, Math.round(w / 11)));
+      const rows = Math.max(28, Math.min(60, Math.round(h / 11.5)));
       return { cols, rows };
+    };
+
+    const renderFrame = (stepDt: number): boolean => {
+      if (width === 0 || height === 0) return false;
+      elapsed += stepDt;
+      if (stepDt > 0) {
+        scrollEnergyRef.current *= Math.pow(0.9, stepDt * 60);
+      }
+      const scrollEnergy = scrollEnergyRef.current;
+
+      // Studio obsidian base + subtle breathing radial backlight behind silhouette
+      ctx.fillStyle = variant === 'morph' ? '#08080B' : '#0B0B0F';
+      ctx.fillRect(0, 0, width, height);
+
+      const haloPulse = 0.92 + Math.sin(elapsed * 1.15) * 0.08;
+      const grad = ctx.createRadialGradient(
+        width * (0.46 + Math.sin(elapsed * 0.55) * 0.05),
+        height * (0.42 + Math.cos(elapsed * 0.48) * 0.04),
+        Math.min(width, height) * 0.05,
+        width * 0.5,
+        height * 0.48,
+        Math.max(width, height) * 0.62 * haloPulse,
+      );
+      grad.addColorStop(0, variant === 'morph' ? 'rgba(42, 42, 52, 0.72)' : 'rgba(56, 56, 68, 0.78)');
+      grad.addColorStop(0.55, 'rgba(20, 20, 26, 0.48)');
+      grad.addColorStop(1, 'rgba(8, 8, 11, 0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.font = fontStr;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      const breathY = Math.sin(elapsed * 1.45) * (variant === 'mini' ? 1.2 : 3.4);
+      const scanPos = ((elapsed * 0.22) % 1.45) - 0.22; // sweeps top-left -> bottom-right every ~5.5s
+      const radius = variant === 'morph' ? 145 : 112;
+      const rSq = radius * radius;
+      const rimPulse = 0.5 + 0.5 * Math.sin(elapsed * 2.1);
+      const damp = stepDt > 0 ? Math.pow(0.76, stepDt * 60) : 1;
+      const morphBoost = variant === 'morph' ? 0.16 : 0;
+
+      let anyDisplaced = false;
+      let lastFill = '';
+
+      for (let i = 0; i < cells.length; i++) {
+        const cell = cells[i];
+
+        // Only evaluate spring-damper physics when pointer active or cell is still moving/displaced
+        let disp = 0;
+        const moving =
+          Math.abs(cell.ox) > 0.05 ||
+          Math.abs(cell.oy) > 0.05 ||
+          Math.abs(cell.vx) > 0.05 ||
+          Math.abs(cell.vy) > 0.05;
+
+        if (stepDt > 0 && (pointerActive || moving)) {
+          if (interactive && pointerActive) {
+            const dx = cell.bx + cell.ox - pointerX;
+            const dy = cell.by + cell.oy - pointerY;
+            const distSq = dx * dx + dy * dy;
+            if (distSq < rSq && distSq > 0.01) {
+              const dist = Math.sqrt(distSq);
+              const force = (1 - dist / radius) * (cell.inside ? 22 : 13);
+              const nx = dx / dist;
+              const ny = dy / dist;
+              // Repel + subtle swirl tangent
+              cell.vx += (nx * force - ny * force * 0.28) * stepDt * 10;
+              cell.vy += (ny * force + nx * force * 0.28) * stepDt * 10;
+            }
+          }
+
+          // Elastic spring back to resting silhouette formation
+          cell.vx += -cell.ox * 24 * stepDt;
+          cell.vy += -cell.oy * 24 * stepDt;
+          cell.vx *= damp;
+          cell.vy *= damp;
+          cell.ox += cell.vx * stepDt * 6;
+          cell.oy += cell.vy * stepDt * 6;
+
+          if (
+            Math.abs(cell.ox) <= 0.05 &&
+            Math.abs(cell.oy) <= 0.05 &&
+            Math.abs(cell.vx) <= 0.05 &&
+            Math.abs(cell.vy) <= 0.05
+          ) {
+            cell.ox = 0;
+            cell.oy = 0;
+            cell.vx = 0;
+            cell.vy = 0;
+          } else {
+            anyDisplaced = true;
+            disp = Math.min(1, Math.hypot(cell.ox, cell.oy) / 22);
+          }
+        } else if (moving) {
+          anyDisplaced = true;
+          disp = Math.min(1, Math.hypot(cell.ox, cell.oy) / 22);
+        }
+
+        const yWave = cell.inside ? breathY * (0.45 + (1 - cell.normY) * 0.55) : 0;
+        const drawX = cell.bx + cell.ox;
+        const drawY = cell.by + cell.oy + yWave;
+
+        // Volumetric diagonal scan-beam wave
+        const scanDist = Math.abs(cell.diag - scanPos);
+        const scanHit = Math.max(0, 1 - scanDist / 0.085);
+
+        // Occasional code-bit flicker
+        const bitStep = Math.floor(elapsed * cell.flipRate + cell.seed * 20);
+        const activeHot = disp > 0.16;
+
+        let nextFill: string;
+        let ch: string;
+
+        if (!cell.inside && cell.edge === 0) {
+          // Sparse ambient technical studio dots outside silhouette
+          const alpha = 0.09 + scanHit * 0.26 + scrollEnergy * 0.14 + disp * 0.55;
+          if (alpha < 0.1 && variant === 'mini') continue;
+          ch = activeHot
+            ? HOT_GLYPHS[(bitStep + cell.glyphIdx) % HOT_GLYPHS.length]
+            : BG_GLYPHS[(cell.glyphIdx + (scanHit > 0.35 ? 2 : 0)) % BG_GLYPHS.length];
+          if (ch === ' ') continue;
+
+          if (disp > 0.24 || (scanHit > 0.65 && cell.seed > 0.72)) {
+            nextFill = VERMILION_LUT[alphaIndex(alpha + 0.15, 0.08, 1, VERMILION_STEPS)];
+          } else {
+            nextFill = CHALK_LUT[alphaIndex(Math.min(0.45, alpha), 0.08, 1, CHALK_STEPS)];
+          }
+        } else if (cell.edge >= 0.25) {
+          // Luminous backlit silhouette contour (Chalk #F3F1EC + Signal Vermilion #FF5500)
+          ch = activeHot
+            ? HOT_GLYPHS[(bitStep + cell.glyphIdx) % HOT_GLYPHS.length]
+            : RIM_GLYPHS[(bitStep + cell.glyphIdx) % RIM_GLYPHS.length];
+          const isVermilion =
+            activeHot ||
+            (cell.leftRim > 0.42 && Math.sin(elapsed * 2.6 + cell.normY * 9) > 0.35) ||
+            (scrollEnergy > 0.35 && cell.seed > 0.48) ||
+            scanHit > 0.52;
+          const alpha =
+            (cell.inside ? 0.78 : 0.34) + cell.edge * 0.32 + rimPulse * 0.14 + scanHit * 0.25 + scrollEnergy * 0.2;
+          nextFill = isVermilion
+            ? VERMILION_LUT[alphaIndex(alpha, 0.08, 1, VERMILION_STEPS)]
+            : CHALK_LUT[alphaIndex(alpha, 0.08, 1, CHALK_STEPS)];
+        } else {
+          // Layered monochrome code-matrix silhouette interior
+          ch = activeHot
+            ? HOT_GLYPHS[(bitStep + cell.glyphIdx) % HOT_GLYPHS.length]
+            : BODY_GLYPHS[(bitStep + cell.glyphIdx) % BODY_GLYPHS.length];
+          const baseAlpha = 0.26 + morphBoost + cell.shade * 0.44 + scanHit * 0.3 + scrollEnergy * 0.24;
+          if (activeHot || (scanHit > 0.7 && cell.seed > 0.68)) {
+            nextFill = VERMILION_LUT[alphaIndex(baseAlpha + disp * 0.4, 0.08, 1, VERMILION_STEPS)];
+          } else {
+            const aIdx = alphaIndex(Math.min(0.92, baseAlpha), 0.22, 0.95, MONO_ALPHA_STEPS);
+            nextFill = MONO_LUT[cell.brightIdx * MONO_ALPHA_STEPS + aIdx];
+          }
+        }
+
+        if (nextFill !== lastFill) {
+          ctx.fillStyle = nextFill;
+          lastFill = nextFill;
+        }
+        ctx.fillText(ch, drawX, drawY);
+      }
+
+      return anyDisplaced;
     };
 
     const buildGrid = () => {
       // Use layout dimensions (clientWidth/clientHeight) so CSS transform: scale() never shrinks canvas!
       width = Math.max(1, Math.floor(root.clientWidth || root.getBoundingClientRect().width));
       height = Math.max(1, Math.floor(root.clientHeight || root.getBoundingClientRect().height));
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = isCoarse ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
 
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
@@ -155,6 +356,7 @@ export function AsciiSilhouette({
       const cellW = width / cols;
       const cellH = height / rows;
       fontSize = Math.max(5.5, Math.min(cellW * 1.05, cellH * 0.9));
+      fontStr = `500 ${fontSize.toFixed(1)}px var(--font-mono), "JetBrains Mono", ui-monospace, monospace`;
 
       // Fit 3:4 silhouette proportionally centered inside container
       const targetAspect = 0.75;
@@ -200,6 +402,7 @@ export function AsciiSilhouette({
             ? Math.max(0.12, Math.min(1, (1 - Math.abs(u - 0.32) * 1.65) * 0.85 + 0.15))
             : 0;
           const seed = hashSeed(r * 97 + c * 31 + 7);
+          const normY = by / height;
 
           nextCells.push({
             bx,
@@ -215,11 +418,16 @@ export function AsciiSilhouette({
             seed,
             glyphIdx: Math.floor(seed * 100),
             flipRate: 0.4 + seed * 2.2,
-            normY: by / height,
+            normY,
+            diag: (bx / width) * 0.45 + normY * 0.55,
+            brightIdx: Math.max(0, Math.min(MONO_BRIGHT_STEPS - 1, Math.round(shade * (MONO_BRIGHT_STEPS - 1)))),
           });
         }
       }
       cells = nextCells;
+      if (width > 0 && height > 0) {
+        renderFrame(0);
+      }
     };
 
     buildGrid();
@@ -274,135 +482,14 @@ export function AsciiSilhouette({
 
     const tick = (_time: number, deltaTime: number) => {
       if (!isVisible || !isPageActive || width === 0 || height === 0) return;
-      const dt = Math.min(0.05, deltaTime / 1000);
-      elapsed += dt;
-      scrollEnergyRef.current *= Math.pow(0.9, dt * 60);
-      const scrollEnergy = scrollEnergyRef.current;
+      const targetInterval =
+        pointerActive || displacedLastFrame || scrollEnergyRef.current > 0.05 ? 1 / 60 : 1 / 30;
+      frameAccum += Math.min(0.05, deltaTime / 1000);
+      if (frameAccum < targetInterval) return;
+      const stepDt = Math.min(0.06, frameAccum);
+      frameAccum = 0;
 
-      // Studio obsidian base + subtle breathing radial backlight behind silhouette
-      ctx.fillStyle = variant === 'morph' ? '#08080B' : '#0B0B0F';
-      ctx.fillRect(0, 0, width, height);
-
-      const haloPulse = 0.92 + Math.sin(elapsed * 1.15) * 0.08;
-      const grad = ctx.createRadialGradient(
-        width * (0.46 + Math.sin(elapsed * 0.55) * 0.05),
-        height * (0.42 + Math.cos(elapsed * 0.48) * 0.04),
-        Math.min(width, height) * 0.05,
-        width * 0.5,
-        height * 0.48,
-        Math.max(width, height) * 0.62 * haloPulse,
-      );
-      grad.addColorStop(0, variant === 'morph' ? 'rgba(42, 42, 52, 0.72)' : 'rgba(56, 56, 68, 0.78)');
-      grad.addColorStop(0.55, 'rgba(20, 20, 26, 0.48)');
-      grad.addColorStop(1, 'rgba(8, 8, 11, 0)');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, width, height);
-
-      ctx.font = `500 ${fontSize.toFixed(1)}px var(--font-mono), "JetBrains Mono", ui-monospace, monospace`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-
-      const breathY = Math.sin(elapsed * 1.45) * (variant === 'mini' ? 1.2 : 3.4);
-      const scanPos = ((elapsed * 0.22) % 1.45) - 0.22; // sweeps top-left -> bottom-right every ~5.5s
-      const radius = variant === 'morph' ? 145 : 112;
-      const rSq = radius * radius;
-      const rimPulse = 0.5 + 0.5 * Math.sin(elapsed * 2.1);
-
-      for (let i = 0; i < cells.length; i++) {
-        const cell = cells[i];
-
-        // Spring-damper physics for interactive mouse force field
-        if (interactive && pointerActive) {
-          const dx = cell.bx + cell.ox - pointerX;
-          const dy = cell.by + cell.oy - pointerY;
-          const distSq = dx * dx + dy * dy;
-          if (distSq < rSq && distSq > 0.01) {
-            const dist = Math.sqrt(distSq);
-            const force = (1 - dist / radius) * (cell.inside ? 22 : 13);
-            const nx = dx / dist;
-            const ny = dy / dist;
-            // Repel + subtle swirl tangent
-            cell.vx += (nx * force - ny * force * 0.28) * dt * 10;
-            cell.vy += (ny * force + nx * force * 0.28) * dt * 10;
-          }
-        }
-
-        // Elastic spring back to resting silhouette formation
-        cell.vx += -cell.ox * 24 * dt;
-        cell.vy += -cell.oy * 24 * dt;
-        const damp = Math.pow(0.76, dt * 60);
-        cell.vx *= damp;
-        cell.vy *= damp;
-        cell.ox += cell.vx * dt * 6;
-        cell.oy += cell.vy * dt * 6;
-
-        const disp = Math.min(1, Math.hypot(cell.ox, cell.oy) / 22);
-        const yWave = cell.inside ? breathY * (0.45 + (1 - cell.normY) * 0.55) : 0;
-        const drawX = cell.bx + cell.ox;
-        const drawY = cell.by + cell.oy + yWave;
-
-        // Volumetric diagonal scan-beam wave
-        const diag = (cell.bx / width) * 0.45 + cell.normY * 0.55;
-        const scanDist = Math.abs(diag - scanPos);
-        const scanHit = Math.max(0, 1 - scanDist / 0.085);
-
-        // Occasional code-bit flicker
-        const bitStep = Math.floor(elapsed * cell.flipRate + cell.seed * 20);
-        const activeHot = disp > 0.16;
-
-        if (!cell.inside && cell.edge === 0) {
-          // Sparse ambient technical studio dots outside silhouette
-          const alpha = 0.09 + scanHit * 0.26 + scrollEnergy * 0.14 + disp * 0.55;
-          if (alpha < 0.1 && variant === 'mini') continue;
-          const ch = activeHot
-            ? HOT_GLYPHS[(bitStep + cell.glyphIdx) % HOT_GLYPHS.length]
-            : BG_GLYPHS[(cell.glyphIdx + (scanHit > 0.35 ? 2 : 0)) % BG_GLYPHS.length];
-          if (ch === ' ') continue;
-
-          if (disp > 0.24 || (scanHit > 0.65 && cell.seed > 0.72)) {
-            ctx.fillStyle = `rgba(255, 85, 0, ${Math.min(0.92, alpha + 0.15).toFixed(3)})`;
-          } else {
-            ctx.fillStyle = `rgba(243, 241, 236, ${Math.min(0.45, alpha).toFixed(3)})`;
-          }
-          ctx.fillText(ch, drawX, drawY);
-          continue;
-        }
-
-        if (cell.edge >= 0.25) {
-          // Luminous backlit silhouette contour (Chalk #F3F1EC + Signal Vermilion #FF5500)
-          const ch = activeHot
-            ? HOT_GLYPHS[(bitStep + cell.glyphIdx) % HOT_GLYPHS.length]
-            : RIM_GLYPHS[(bitStep + cell.glyphIdx) % RIM_GLYPHS.length];
-          const isVermilion =
-            activeHot ||
-            (cell.leftRim > 0.42 && Math.sin(elapsed * 2.6 + cell.normY * 9) > 0.35) ||
-            scrollEnergy > 0.35 && cell.seed > 0.48 ||
-            scanHit > 0.52;
-          const alpha = Math.min(
-            1,
-            (cell.inside ? 0.78 : 0.34) + cell.edge * 0.32 + rimPulse * 0.14 + scanHit * 0.25 + scrollEnergy * 0.2,
-          );
-          ctx.fillStyle = isVermilion
-            ? `rgba(255, 85, 0, ${alpha.toFixed(3)})`
-            : `rgba(243, 241, 236, ${alpha.toFixed(3)})`;
-          ctx.fillText(ch, drawX, drawY);
-          continue;
-        }
-
-        // Layered monochrome code-matrix silhouette interior
-        const ch = activeHot
-          ? HOT_GLYPHS[(bitStep + cell.glyphIdx) % HOT_GLYPHS.length]
-          : BODY_GLYPHS[(bitStep + cell.glyphIdx) % BODY_GLYPHS.length];
-        const morphBoost = variant === 'morph' ? 0.16 : 0;
-        const baseAlpha = 0.26 + morphBoost + cell.shade * 0.44 + scanHit * 0.3 + scrollEnergy * 0.24;
-        if (activeHot || (scanHit > 0.7 && cell.seed > 0.68)) {
-          ctx.fillStyle = `rgba(255, 85, 0, ${Math.min(0.96, baseAlpha + disp * 0.4).toFixed(3)})`;
-        } else {
-          const brightness = Math.round(152 + cell.shade * 96);
-          ctx.fillStyle = `rgba(${brightness}, ${brightness - 2}, ${brightness - 7}, ${Math.min(0.92, baseAlpha).toFixed(3)})`;
-        }
-        ctx.fillText(ch, drawX, drawY);
-      }
+      displacedLastFrame = renderFrame(stepDt);
     };
 
     gsap.ticker.add(tick);
