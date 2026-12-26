@@ -4,11 +4,11 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import Image from 'next/image';
 import { EASE_EDITORIAL, EASE_EXPO_OUT, SplitText, gsap } from '@/lib/gsap';
 import { projects, type GalleryItem, type Project } from '@/data/site';
-import { CodePoster } from '@/components/CodePoster';
-import { RollText } from '@/components/RollText';
-import { SilkBackground } from '@/components/SilkBackground';
-import { TransitionLink } from '@/components/TransitionLink';
-import { usePortfolio } from '@/components/PortfolioProvider';
+import { CodePoster } from '@/components/ui/CodePoster';
+import { RollText } from '@/components/ui/RollText';
+import { SilkBackground } from '@/components/effects/SilkBackground';
+import { TransitionLink } from '@/components/ui/TransitionLink';
+import { usePortfolio } from '@/components/layout/PortfolioProvider';
 import styles from './ProjectDetail.module.css';
 
 type ProjectDetailProps = {

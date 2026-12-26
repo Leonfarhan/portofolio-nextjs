@@ -3,11 +3,11 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { EASE_EDITORIAL, EASE_EXPO_OUT, SplitText, gsap } from '@/lib/gsap';
 import { aboutData, heroData, projects, site } from '@/data/site';
-import { AsciiSilhouette } from '@/components/AsciiSilhouette';
-import { Magnetic } from '@/components/Magnetic';
-import { RollText } from '@/components/RollText';
-import { SilkBackground } from '@/components/SilkBackground';
-import { usePortfolio } from '@/components/PortfolioProvider';
+import { AsciiSilhouette } from '@/components/effects/AsciiSilhouette';
+import { Magnetic } from '@/components/effects/Magnetic';
+import { RollText } from '@/components/ui/RollText';
+import { SilkBackground } from '@/components/effects/SilkBackground';
+import { usePortfolio } from '@/components/layout/PortfolioProvider';
 import styles from './HeroSection.module.css';
 
 const STAT_CONFIGS = [

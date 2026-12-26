@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { PortfolioProvider } from '@/components/PortfolioProvider';
+import { PortfolioProvider } from '@/components/layout/PortfolioProvider';
 import { site } from '@/data/site';
 import { jetbrainsMono, oswald } from './fonts';
 import './globals.css';

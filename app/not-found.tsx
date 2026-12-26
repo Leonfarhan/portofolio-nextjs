@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import { Magnetic } from '@/components/Magnetic';
-import { RollText } from '@/components/RollText';
-import { TransitionLink } from '@/components/TransitionLink';
+import { Magnetic } from '@/components/effects/Magnetic';
+import { RollText } from '@/components/ui/RollText';
+import { TransitionLink } from '@/components/ui/TransitionLink';
 import { site } from '@/data/site';
 import styles from './not-found.module.css';
 

@@ -664,7 +664,7 @@ export const projects: Project[] = [
     links: [],
     preview: {
       kind: 'image',
-      src: '/work/method/learningskill.jpg',
+      src: '/work/learning-skill/cover.jpg',
       width: 1600,
       height: 882,
       alt: 'Learning Skill sign-in screen with the book logo',
@@ -674,7 +674,7 @@ export const projects: Project[] = [
         layout: 'full',
         item: {
           kind: 'image',
-          src: '/work/method/learningskill.jpg',
+          src: '/work/learning-skill/cover.jpg',
           width: 1600,
           height: 882,
           alt: 'Learning Skill sign-in screen with the book logo',
@@ -682,7 +682,7 @@ export const projects: Project[] = [
         },
       },
     ],
-    ogImage: '/work/method/learningskill.jpg',
+    ogImage: '/work/learning-skill/cover.jpg',
   },
   {
     number: '07',
@@ -708,7 +708,7 @@ export const projects: Project[] = [
     links: [],
     preview: {
       kind: 'image',
-      src: '/work/method/appthesis.jpg',
+      src: '/work/graduation-prediction/cover.jpg',
       width: 1600,
       height: 882,
       alt: 'Welcome screen of the graduation prediction system in Indonesian',
@@ -718,7 +718,7 @@ export const projects: Project[] = [
         layout: 'full',
         item: {
           kind: 'image',
-          src: '/work/method/appthesis.jpg',
+          src: '/work/graduation-prediction/cover.jpg',
           width: 1600,
           height: 882,
           alt: 'Welcome screen of the graduation prediction thesis web system',
@@ -726,6 +726,6 @@ export const projects: Project[] = [
         },
       },
     ],
-    ogImage: '/work/method/appthesis.jpg',
+    ogImage: '/work/graduation-prediction/cover.jpg',
   },
 ];

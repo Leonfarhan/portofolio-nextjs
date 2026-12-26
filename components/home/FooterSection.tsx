@@ -3,10 +3,10 @@
 import { useEffect, useRef } from 'react';
 import { EASE_EXPO_OUT, SplitText, gsap } from '@/lib/gsap';
 import { projects, site } from '@/data/site';
-import { CopyEmailButton } from '@/components/CopyEmailButton';
-import { Magnetic } from '@/components/Magnetic';
-import { RollText } from '@/components/RollText';
-import { usePortfolio } from '@/components/PortfolioProvider';
+import { CopyEmailButton } from '@/components/ui/CopyEmailButton';
+import { Magnetic } from '@/components/effects/Magnetic';
+import { RollText } from '@/components/ui/RollText';
+import { usePortfolio } from '@/components/layout/PortfolioProvider';
 import styles from './FooterSection.module.css';
 
 export function FooterSection() {

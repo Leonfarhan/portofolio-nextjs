@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { gsap } from '@/lib/gsap';
-import { usePortfolio } from './PortfolioProvider';
+import { usePortfolio } from '@/components/layout/PortfolioProvider';
 import styles from './KineticMarquee.module.css';
 
 type KineticMarqueeProps = {

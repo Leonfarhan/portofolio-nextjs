@@ -2,7 +2,7 @@
 
 import Link, { type LinkProps } from 'next/link';
 import type { AnchorHTMLAttributes, MouseEvent, ReactNode } from 'react';
-import { usePortfolio } from './PortfolioProvider';
+import { usePortfolio } from '@/components/layout/PortfolioProvider';
 
 type TransitionLinkProps = LinkProps &
   Omit<AnchorHTMLAttributes<HTMLAnchorElement>, keyof LinkProps> & {

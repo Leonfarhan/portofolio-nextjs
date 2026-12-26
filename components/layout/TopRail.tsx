@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { gsap } from '@/lib/gsap';
 import { projects } from '@/data/site';
-import { Monogram } from './Monogram';
-import { RollText } from './RollText';
+import { Monogram } from '@/components/ui/Monogram';
+import { RollText } from '@/components/ui/RollText';
 import { usePortfolio } from './PortfolioProvider';
 import styles from './TopRail.module.css';
 

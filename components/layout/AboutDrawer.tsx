@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useRef, type PointerEvent } from 'react';
 import { EASE_EDITORIAL, EASE_EXPO_OUT, gsap } from '@/lib/gsap';
 import { aboutData, site } from '@/data/site';
-import { CopyEmailButton } from './CopyEmailButton';
-import { AsciiSilhouette } from './AsciiSilhouette';
-import { Monogram } from './Monogram';
+import { CopyEmailButton } from '@/components/ui/CopyEmailButton';
+import { AsciiSilhouette } from '@/components/effects/AsciiSilhouette';
+import { Monogram } from '@/components/ui/Monogram';
 import { usePortfolio } from './PortfolioProvider';
 import styles from './AboutDrawer.module.css';
 

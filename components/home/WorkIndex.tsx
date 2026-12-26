@@ -4,9 +4,9 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import { EASE_EDITORIAL, EASE_EXPO_OUT, Flip, ScrollTrigger, SplitText, gsap } from '@/lib/gsap';
 import { projectCategories, projects, type ProjectCategory } from '@/data/site';
-import { CodePoster } from '@/components/CodePoster';
-import { TransitionLink } from '@/components/TransitionLink';
-import { usePortfolio } from '@/components/PortfolioProvider';
+import { CodePoster } from '@/components/ui/CodePoster';
+import { TransitionLink } from '@/components/ui/TransitionLink';
+import { usePortfolio } from '@/components/layout/PortfolioProvider';
 import styles from './WorkIndex.module.css';
 
 export function WorkIndex() {

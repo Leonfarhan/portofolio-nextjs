@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { EASE_EDITORIAL, gsap } from '@/lib/gsap';
-import { Monogram } from './Monogram';
+import { Monogram } from '@/components/ui/Monogram';
 import styles from './Preloader.module.css';
 
 type PreloaderProps = {

@@ -1,13 +1,13 @@
 'use client';
 
 import { useEffect } from 'react';
-import { KineticMarquee } from '@/components/KineticMarquee';
-import { TopRail } from '@/components/TopRail';
+import { KineticMarquee } from '@/components/effects/KineticMarquee';
+import { TopRail } from '@/components/layout/TopRail';
 import { FooterSection } from './FooterSection';
 import { HeroSection } from './HeroSection';
 import { StackSection } from './StackSection';
 import { WorkIndex } from './WorkIndex';
-import { usePortfolio } from '@/components/PortfolioProvider';
+import { usePortfolio } from '@/components/layout/PortfolioProvider';
 
 const TOP_MARQUEE = [
   'SOFTWARE ENGINEER',

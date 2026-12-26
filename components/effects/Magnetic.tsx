@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from 'react';
 import { gsap } from '@/lib/gsap';
-import { usePortfolio } from './PortfolioProvider';
+import { usePortfolio } from '@/components/layout/PortfolioProvider';
 
 type MagneticProps = {
   children: ReactNode;

@@ -3,8 +3,8 @@
 import { useEffect, useRef } from 'react';
 import { EASE_EXPO_OUT, SplitText, gsap } from '@/lib/gsap';
 import { aboutData } from '@/data/site';
-import { SilkBackground } from '@/components/SilkBackground';
-import { usePortfolio } from '@/components/PortfolioProvider';
+import { SilkBackground } from '@/components/effects/SilkBackground';
+import { usePortfolio } from '@/components/layout/PortfolioProvider';
 import styles from './StackSection.module.css';
 
 export function StackSection() {

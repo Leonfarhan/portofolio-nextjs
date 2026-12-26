@@ -14,7 +14,7 @@ import Lenis from 'lenis';
 import { EASE_EDITORIAL, ScrollTrigger, gsap } from '@/lib/gsap';
 import { AboutDrawer } from './AboutDrawer';
 import { CustomCursor } from './CustomCursor';
-import { Monogram } from './Monogram';
+import { Monogram } from '@/components/ui/Monogram';
 import { Preloader } from './Preloader';
 import styles from './PortfolioProvider.module.css';
 

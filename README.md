@@ -25,8 +25,10 @@ npm run lint                     # ESLint check
 | Verified site copy, experience, stack, and projects | `data/site.ts` |
 | Case study lookup helpers | `lib/case.ts` |
 | GSAP plugin registration & custom eases | `lib/gsap.ts` |
-| Shared UI, cursor, marquee, WebGL silk bg, ASCII silhouette, About `<dialog>` drawer | `components/` |
-| Home sections (`TopRail`, `HeroSection`, `WorkIndex`, `StackSection`, `FooterSection`) | `components/home/` |
+| App shell (`PortfolioProvider`, `Preloader`, `TopRail`, `AboutDrawer`, `CustomCursor`) | `components/layout/` |
+| Visual & motion effects (`SilkBackground`, `AsciiSilhouette`, `KineticMarquee`, `Magnetic`) | `components/effects/` |
+| Reusable UI primitives (`RollText`, `TransitionLink`, `CopyEmailButton`, `Monogram`, `CodePoster`) | `components/ui/` |
+| Home sections (`HeroSection`, `WorkIndex`, `StackSection`, `FooterSection`) | `components/home/` |
 | Case study detail pages | `app/work/[slug]/page.tsx`, `components/work/ProjectDetail.tsx` |
 | Direct `/about` route opening the native `<dialog>` drawer | `app/about/page.tsx` |
 | Project screenshots & Open Graph images (1200×630) | `public/work/`, `public/og.png`, `public/og/` |
