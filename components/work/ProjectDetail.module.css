@@ -128,9 +128,17 @@
 }
 
 .pairRow {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
   gap: 1.6rem;
+}
+
+.slideItem {
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+.portraitSlide {
+  flex-grow: calc((3 / 4) / (16 / 10));
 }
 
 .mediaImg {
@@ -138,6 +146,11 @@
   inline-size: 100%;
   block-size: auto;
   object-fit: cover;
+}
+
+.portraitSlide .mediaImg {
+  aspect-ratio: 3 / 4;
+  object-position: top;
 }
 
 .codeBox {
@@ -344,6 +357,7 @@
   .gallery {
     border-inline-end: 0;
     flex-direction: row;
+    align-items: flex-start;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     gap: 1rem;
@@ -358,6 +372,10 @@
   .slideItem {
     flex: 0 0 88vw;
     scroll-snap-align: start;
+  }
+
+  .portraitSlide {
+    flex-basis: 56vw;
   }
 
   .slideMeta {

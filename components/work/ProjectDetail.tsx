@@ -16,6 +16,10 @@ type ProjectDetailProps = {
   next: Project;
 };
 
+function isPortrait(item: GalleryItem) {
+  return item.kind === 'image' && item.height > item.width;
+}
+
 function renderMediaItem(item: GalleryItem, project: Project, isPair: boolean, isLcp: boolean) {
   if (item.kind === 'image') {
     return (
@@ -26,7 +30,7 @@ function renderMediaItem(item: GalleryItem, project: Project, isPair: boolean, i
             alt={item.alt}
             width={item.width}
             height={item.height}
-            sizes={isPair ? '(max-width: 900px) 88vw, 30vw' : '(max-width: 900px) 88vw, 60vw'}
+            sizes={isPair ? '(max-width: 900px) 88vw, 40vw' : '(max-width: 900px) 88vw, 60vw'}
             priority={isLcp}
             className={styles.mediaImg}
           />
@@ -307,7 +311,7 @@ export function ProjectDetail({ project, next }: ProjectDetailProps) {
                 {row.items.map((item, itemIdx) => (
                   <div
                     key={itemIdx}
-                    className={styles.slideItem}
+                    className={isPortrait(item) ? `${styles.slideItem} ${styles.portraitSlide}` : styles.slideItem}
                     onPointerMove={handleFrameMove}
                     onPointerLeave={handleFrameLeave}
                   >
