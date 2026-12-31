@@ -8,6 +8,12 @@
   overflow: hidden;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .overlay {
+    display: none;
+  }
+}
+
 .half {
   position: absolute;
   inset-inline: 0;
@@ -106,7 +112,7 @@
 }
 
 .caption {
-  font-size: max(10px, 1rem);
+  font-size: var(--fs-label);
   color: var(--w);
   letter-spacing: 0.14em;
   min-block-size: 1.2em;
@@ -121,7 +127,7 @@
   align-items: center;
   justify-content: space-between;
   padding-inline: calc(var(--g) * 1.6);
-  font-size: max(10px, 1.05rem);
+  font-size: var(--fs-label);
   letter-spacing: 0.08em;
   line-height: 1;
   color: var(--muted-dark);

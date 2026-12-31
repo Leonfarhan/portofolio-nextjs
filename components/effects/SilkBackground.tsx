@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { gsap } from '@/lib/gsap';
+import { usePortfolio } from '@/components/layout/PortfolioProvider';
 import styles from './SilkBackground.module.css';
 
 type SilkVariant = 'hero' | 'stack' | 'case';
@@ -132,10 +133,13 @@ void main() {
 }
 `;
 
+const DECORATIVE_INTENSITY = 0.72;
+const LABEL_CONTRAST_SAFE_INTENSITY = { stack: 0.38, case: 0.15 };
+
 const VARIANT_CONFIG: Record<SilkVariant, { intensity: number; seed: number }> = {
-  hero: { intensity: 0.72, seed: 0.0 },
-  stack: { intensity: 0.5, seed: 4.3 },
-  case: { intensity: 0.36, seed: 9.1 },
+  hero: { intensity: DECORATIVE_INTENSITY, seed: 0.0 },
+  stack: { intensity: LABEL_CONTRAST_SAFE_INTENSITY.stack, seed: 4.3 },
+  case: { intensity: LABEL_CONTRAST_SAFE_INTENSITY.case, seed: 9.1 },
 };
 
 function compileShader(gl: WebGLRenderingContext, type: number, src: string): WebGLShader | null {
@@ -151,14 +155,15 @@ function compileShader(gl: WebGLRenderingContext, type: number, src: string): We
 }
 
 export function SilkBackground({ variant = 'hero', paused = false, className }: SilkBackgroundProps) {
+  const { reducedMotion } = usePortfolio();
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pausedRef = useRef(paused);
   const [useFallback, setUseFallback] = useState(false);
 
   useEffect(() => {
-    pausedRef.current = paused;
-  }, [paused]);
+    pausedRef.current = paused || reducedMotion;
+  }, [paused, reducedMotion]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -288,7 +293,10 @@ export function SilkBackground({ variant = 'hero', paused = false, className }: 
     };
 
     resize();
-    const ro = new ResizeObserver(resize);
+    const ro = new ResizeObserver(() => {
+      resize();
+      renderFrame(); // resizing clears the canvas, and a paused shader never redraws it
+    });
     ro.observe(root);
 
     const io = new IntersectionObserver(

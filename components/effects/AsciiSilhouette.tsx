@@ -132,7 +132,7 @@ export function AsciiSilhouette({
   interactive = variant !== 'mini',
   className,
 }: AsciiSilhouetteProps) {
-  const { subscribeScroll } = usePortfolio();
+  const { subscribeScroll, reducedMotion } = usePortfolio();
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const scrollEnergyRef = useRef(0);
@@ -492,7 +492,7 @@ export function AsciiSilhouette({
       displacedLastFrame = renderFrame(stepDt);
     };
 
-    gsap.ticker.add(tick);
+    if (!reducedMotion) gsap.ticker.add(tick);
 
     return () => {
       gsap.ticker.remove(tick);
@@ -505,7 +505,7 @@ export function AsciiSilhouette({
         document.removeEventListener('mouseleave', onPointerLeave);
       }
     };
-  }, [interactive, subscribeScroll, variant]);
+  }, [interactive, reducedMotion, subscribeScroll, variant]);
 
   const variantClass = styles[variant];
   const ariaProps = alt

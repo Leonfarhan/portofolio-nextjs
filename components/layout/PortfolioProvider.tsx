@@ -7,6 +7,7 @@ import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type ReactNode,
 } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
@@ -37,8 +38,15 @@ type PortfolioContextValue = {
   revealReady: boolean;
   transitionVersion: number;
   reducedMotion: boolean;
-  toggleReducedMotion: () => void;
 };
+
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
+
+function subscribeReducedMotion(onChange: () => void) {
+  const query = window.matchMedia(REDUCED_MOTION_QUERY);
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
+}
 
 const PortfolioContext = createContext<PortfolioContextValue | null>(null);
 
@@ -65,13 +73,25 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
   const [transitionVersion, setTransitionVersion] = useState(0);
   const [isAboutOpen, setIsAboutOpen] = useState(false);
   const [curtainLabel, setCurtainLabel] = useState<string>('');
-  const reducedMotion = false;
+  const reducedMotion = useSyncExternalStore(
+    subscribeReducedMotion,
+    () => window.matchMedia(REDUCED_MOTION_QUERY).matches,
+    () => false,
+  );
   const pushedAboutRef = useRef(false);
 
-  const toggleReducedMotion = useCallback(() => {}, []);
+  const revealPage = useCallback(() => {
+    setHasLoaded(true);
+    setRevealReady(true);
+    lenisRef.current?.start();
+  }, []);
 
   useEffect(() => {
-    document.documentElement.dataset.motion = 'full';
+    document.documentElement.dataset.motion = reducedMotion ? 'reduced' : 'full';
+    if (reducedMotion) revealPage();
+  }, [reducedMotion, revealPage]);
+
+  useEffect(() => {
     try {
       window.localStorage.removeItem('fa-motion');
     } catch {
@@ -235,7 +255,7 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
     const lenis = lenisRef.current;
     if (typeof target === 'number') {
       if (lenis) lenis.scrollTo(target, { duration: 1.35 });
-      else window.scrollTo({ top: target, behavior: 'smooth' });
+      else window.scrollTo({ top: target });
       return;
     }
     const el = document.querySelector<HTMLElement>(target);
@@ -244,7 +264,7 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
       lenis.resize();
       lenis.scrollTo(el, { duration: 1.35 });
     } else {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      el.scrollIntoView({ block: 'start' });
     }
   }, []);
 
@@ -342,12 +362,6 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
     setTransitionVersion((v) => v + 1);
   }, []);
 
-  const handlePreloaderDone = useCallback(() => {
-    setHasLoaded(true);
-    setRevealReady(true);
-    lenisRef.current?.start();
-  }, []);
-
   useEffect(() => {
     return () => {
       window.clearTimeout(safetyTimerRef.current);
@@ -367,7 +381,6 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
         revealReady,
         transitionVersion,
         reducedMotion,
-        toggleReducedMotion,
       }}
     >
       {children}
@@ -386,7 +399,7 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
       </div>
       <CustomCursor />
       {!hasLoaded ? (
-        <Preloader onRevealStart={handleRevealStart} onDone={handlePreloaderDone} />
+        <Preloader onRevealStart={handleRevealStart} onDone={revealPage} />
       ) : null}
     </PortfolioContext.Provider>
   );

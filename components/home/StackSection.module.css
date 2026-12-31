@@ -24,7 +24,7 @@
 }
 
 .eyebrow {
-  font-size: max(10px, 1rem);
+  font-size: var(--fs-label);
   color: var(--a);
   letter-spacing: 0.06em;
 }
@@ -84,7 +84,7 @@
 }
 
 .num {
-  font-size: max(10px, 1rem);
+  font-size: var(--fs-label);
   color: var(--a);
 }
 
@@ -96,7 +96,7 @@
 }
 
 .summary {
-  font-size: max(10px, 0.95rem);
+  font-size: var(--fs-ui);
   line-height: 1.45;
   color: var(--muted-dark);
 }
@@ -109,7 +109,7 @@
   margin-block-start: auto;
   padding-block-start: 1.4rem;
   border-block-start: 1px solid var(--line-dark);
-  font-size: max(11px, 1.15rem);
+  font-size: var(--fs-ui);
   color: var(--w);
 }
 

@@ -27,6 +27,10 @@
   animation: silkDrift 22s ease-in-out infinite alternate;
 }
 
+:global(html[data-motion='reduced']) .fallback {
+  animation: none;
+}
+
 .stackFallback {
   opacity: 0.72;
 }

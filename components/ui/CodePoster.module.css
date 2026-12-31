@@ -5,7 +5,7 @@
   color: var(--w);
   border: 1px solid var(--line-dark);
   inline-size: 100%;
-  block-size: 100%;
+  min-block-size: 100%;
   overflow: hidden;
   text-transform: none;
 }
@@ -19,7 +19,7 @@
   background: var(--a);
   color: var(--b);
   font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: max(10px, 1rem);
+  font-size: var(--fs-label);
   font-weight: 500;
   letter-spacing: 0.05em;
   line-height: 1;
@@ -28,11 +28,11 @@
 }
 
 .code {
-  flex: 1;
+  flex: 1 0 auto;
   margin: 0;
   padding: 1.6rem 1.4rem;
   font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: clamp(9.5px, 1.1rem, 13px);
+  font-size: clamp(12px, 1.2rem, 14px);
   font-weight: 400;
   line-height: 1.62;
   letter-spacing: 0;
@@ -44,14 +44,17 @@
   align-items: center;
 }
 
+.code code {
+  font-family: inherit;
+}
+
 .compact .header {
   padding: 0.65rem 1rem;
-  font-size: 10px;
 }
 
 .compact .code {
   padding: 1.2rem 1rem;
-  font-size: 9.5px;
+  font-size: 12px;
   line-height: 1.55;
   overflow: hidden;
 }
