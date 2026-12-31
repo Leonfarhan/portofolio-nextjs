@@ -166,7 +166,7 @@ export function WorkIndex() {
 
     const mm = gsap.matchMedia();
     mm.add('all', () => {
-      const split = SplitText.create(heading, { type: 'chars', mask: 'chars', aria: 'auto' });
+      const split = SplitText.create(heading, { type: 'words,chars', mask: 'chars', aria: 'auto' });
 
       gsap.fromTo(
         split.chars,

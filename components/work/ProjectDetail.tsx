@@ -132,7 +132,7 @@ export function ProjectDetail({ project, next }: ProjectDetailProps) {
       const frames = page.querySelectorAll<HTMLElement>('[data-gallery-frame]');
 
       const titleSplit = titleEl
-        ? SplitText.create(titleEl, { type: 'chars', mask: 'chars', aria: 'auto' })
+        ? SplitText.create(titleEl, { type: 'words,chars', mask: 'chars', aria: 'auto' })
         : null;
 
       const intro = gsap.timeline();
