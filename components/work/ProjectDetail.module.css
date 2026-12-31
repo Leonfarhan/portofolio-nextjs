@@ -31,7 +31,7 @@
   z-index: 20;
   background: rgba(8, 8, 10, 0.82);
   backdrop-filter: blur(8px);
-  padding: 1.2rem var(--g) 0;
+  padding: 0 var(--g);
 }
 
 .utilityBar {
@@ -39,10 +39,10 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding-block-end: 1.2rem;
+  column-gap: 1rem;
+  min-block-size: 4.8rem;
   border-block-end: 1px solid var(--line-dark);
-  font-size: max(10px, 1.05rem);
+  font-size: var(--fs-label);
   line-height: 1;
 }
 
@@ -58,6 +58,7 @@
   align-items: center;
   gap: 0.45rem;
   color: var(--w);
+  min-block-size: var(--min-tap-target);
 }
 
 .metaMuted {
@@ -76,6 +77,7 @@
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.22em;
+  min-block-size: var(--min-tap-target);
 }
 
 .titleMask {
@@ -148,7 +150,7 @@
 
 .caption {
   margin-block-start: 0.65rem;
-  font-size: max(9px, 0.9rem);
+  font-size: var(--fs-label);
   color: var(--muted-dark);
   letter-spacing: 0.04em;
 }
@@ -161,7 +163,7 @@
 
 .nextLabel {
   display: block;
-  font-size: max(9px, 0.95rem);
+  font-size: var(--fs-label);
   color: var(--a);
   margin-block-end: 0.8rem;
 }
@@ -234,14 +236,15 @@
 }
 
 .sectionLabel {
-  font-size: max(9px, 0.92rem);
+  font-size: var(--fs-label);
   color: var(--a);
   letter-spacing: 0.05em;
 }
 
 .prose {
-  font-size: max(12px, 1.32rem);
-  line-height: 1.32;
+  font-size: var(--fs-body);
+  font-weight: 500;
+  line-height: 1.45;
   color: var(--w);
   text-wrap: pretty;
 }
@@ -251,8 +254,9 @@
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
-  font-size: max(11px, 1.15rem);
-  line-height: 1.28;
+  font-size: var(--fs-body);
+  font-weight: 500;
+  line-height: 1.35;
   color: #dcdad3;
 }
 
@@ -292,7 +296,7 @@
 .tag {
   padding: 0.4rem 0.75rem;
   border: 1px solid var(--line-dark);
-  font-size: max(9px, 0.9rem);
+  font-size: var(--fs-label);
   color: var(--w);
   transition: background-color 0.22s var(--o3), color 0.22s var(--o3), border-color 0.22s var(--o3), transform 0.26s var(--o6);
 }
@@ -316,11 +320,12 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  font-size: max(11px, 1.15rem);
+  font-size: var(--fs-ui);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.22em;
   color: var(--w);
+  min-block-size: var(--min-tap-target);
 }
 
 .slideMeta {
@@ -358,7 +363,7 @@
   .slideMeta {
     display: block;
     padding-inline: var(--g);
-    font-size: 10px;
+    font-size: var(--fs-label);
     color: var(--muted-dark);
   }
 
@@ -383,6 +388,10 @@
 @media (max-width: 640px) {
   .metaWith {
     display: none;
+  }
+
+  .titleMask {
+    padding-block: 0.8rem;
   }
 
   .title {

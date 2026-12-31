@@ -9,6 +9,7 @@
   --w: #f3f1ec;
   --a: #ff5500;
   --a-ink: #c23900;
+  --text-on-silk: var(--w);
   --muted-dark: #9b9a94;
   --muted-light: #5c5b56;
   --scrollbar-thumb: #757570;
@@ -18,6 +19,12 @@
   --scrim: rgba(8, 8, 10, 0.68);
   --track: rgba(243, 241, 236, 0.16);
 
+  --fs-label: max(12px, 1.2rem);
+  --fs-ui: max(13px, 1.3rem);
+  --fs-body: max(15px, 1.5rem);
+
+  --min-tap-target: 24px;
+
   --o1: cubic-bezier(0.25, 0.46, 0.45, 0.94);
   --o3: cubic-bezier(0.333333, 1, 0.666667, 1);
   --o6: cubic-bezier(0.19, 1, 0.22, 1);
@@ -25,6 +32,12 @@
 
   --g: 1.6rem;
   --col: calc((100vw - 2 * var(--g) - 11 * var(--g)) / 12);
+}
+
+@media (pointer: coarse) {
+  :root {
+    --min-tap-target: 44px;
+  }
 }
 
 @media (max-width: 768px) {
@@ -102,7 +115,7 @@ body {
   min-block-size: 100svh;
   font-family: var(--font-plakat), sans-serif;
   font-size-adjust: from-font;
-  font-size: 1.3rem;
+  font-size: var(--fs-ui);
   font-weight: 700;
   letter-spacing: 0.015em;
   line-height: 1.15;
@@ -116,7 +129,6 @@ body {
 
 @media (max-width: 768px) {
   body {
-    font-size: 1.2rem;
     line-height: 1.2;
   }
 }
@@ -258,6 +270,8 @@ p {
 .rule-link {
   position: relative;
   display: inline-block;
+  min-inline-size: var(--min-tap-target);
+  padding-block: calc((var(--min-tap-target) - 1.1em) / 2);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.22em;

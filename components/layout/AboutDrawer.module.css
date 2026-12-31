@@ -38,7 +38,7 @@
 }
 
 .eyebrow {
-  font-size: max(9px, 0.9rem);
+  font-size: var(--fs-label);
   color: var(--a-ink);
   letter-spacing: 0.06em;
 }
@@ -48,12 +48,13 @@
   align-items: center;
   gap: 0.4rem;
   min-inline-size: 24px;
-  min-block-size: 24px;
+  min-block-size: var(--min-tap-target);
   padding: 0.45rem 0.7rem;
   border: 1px solid var(--b);
-  font-size: max(10px, 1rem);
+  font-size: var(--fs-label);
   font-weight: 500;
   line-height: 1;
+  white-space: nowrap;
   color: var(--b);
   transition: background-color 0.2s var(--o3), color 0.2s var(--o3);
 }
@@ -125,7 +126,7 @@
 }
 
 .labelCell {
-  font-size: max(9px, 0.9rem);
+  font-size: var(--fs-label);
   font-weight: 500;
   color: var(--a-ink);
   letter-spacing: 0.05em;
@@ -136,9 +137,13 @@
   display: flex;
   flex-direction: column;
   gap: 1.4rem;
-  font-size: max(12px, 1.3rem);
-  line-height: 1.32;
+  font-size: var(--fs-body);
+  line-height: 1.45;
   text-wrap: pretty;
+}
+
+.contentCell p {
+  font-weight: 500;
 }
 
 .heroPortrait {
@@ -171,7 +176,7 @@
   padding: 0.45rem 0.75rem;
   background: var(--a);
   color: var(--b);
-  font-size: max(9px, 0.88rem);
+  font-size: var(--fs-label);
   letter-spacing: 0.06em;
 }
 
@@ -257,13 +262,14 @@
 }
 
 .expMeta {
-  font-size: max(10px, 1rem);
+  font-size: var(--fs-label);
   color: var(--muted-light);
 }
 
 .expDesc {
-  font-size: max(11px, 1.15rem);
-  line-height: 1.35;
+  font-size: var(--fs-body);
+  font-weight: 500;
+  line-height: 1.45;
   color: #1a1a1d;
   text-wrap: pretty;
 }
@@ -282,7 +288,7 @@
 }
 
 .stackKey {
-  font-size: max(10px, 0.95rem);
+  font-size: var(--fs-label);
   color: var(--muted-light);
 }
 

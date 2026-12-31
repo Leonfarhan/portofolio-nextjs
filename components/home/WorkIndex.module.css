@@ -49,12 +49,13 @@
   gap: 0.55rem;
   padding: 0.7rem 1.2rem;
   border: 1px solid var(--line-light);
-  font-size: max(10px, 1rem);
+  font-size: var(--fs-label);
   font-weight: 500;
   color: var(--b);
   background: transparent;
   overflow: hidden;
   transition: color 0.22s var(--o3), border-color 0.22s var(--o3);
+  min-block-size: var(--min-tap-target);
 }
 
 .filterPill {
@@ -120,7 +121,7 @@
   padding: 0.75rem 1.1rem;
   background: var(--a);
   color: var(--b);
-  font-size: max(10px, 0.95rem);
+  font-size: var(--fs-label);
   font-weight: 500;
   letter-spacing: 0.05em;
 }
@@ -181,7 +182,7 @@
 .chip {
   padding: 0.35rem 0.7rem;
   border: 1px solid var(--line-light);
-  font-size: max(9px, 0.88rem);
+  font-size: var(--fs-label);
   color: var(--muted-light);
 }
 
@@ -279,7 +280,7 @@
 .rowNum {
   position: relative;
   z-index: 1;
-  font-size: max(11px, 1.15rem);
+  font-size: var(--fs-ui);
   font-weight: 500;
   color: var(--muted-light);
   transition: color 0.24s var(--o3);
@@ -311,7 +312,7 @@
 }
 
 .rowMeta {
-  font-size: max(10px, 0.95rem);
+  font-size: var(--fs-label);
   color: var(--muted-light);
   transition: color 0.24s var(--o3);
 }
@@ -393,7 +394,6 @@
     aspect-ratio: 16 / 10;
     background: #101013;
     border: 1px solid var(--b);
-    overflow: hidden;
   }
 
   .mobileThumb img {
@@ -406,7 +406,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    font-size: 11px;
+    font-size: var(--fs-ui);
     color: var(--a-ink);
   }
 }
